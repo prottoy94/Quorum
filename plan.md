@@ -357,16 +357,20 @@ Request (sent by NestJS):
 }
 ```
 
-Response: `text/event-stream`, one JSON object per `data:` line (same idea as the
-`StreamingResponse` in your `research_agent/main.py`):
+Response: `text/event-stream`, one JSON object per `data:` line, using the same `make_event()`
+idea as your `research_agent/main.py`. The full event list is in `agent_plan.md` section 5:
 ```
+data: {"type": "start", "thread_id": "..."}
+data: {"type": "tool_call", "name": "ask_material", "args": {...}}
+data: {"type": "tool_result", "name": "ask_material", "preview": "..."}
 data: {"type": "token", "content": "The second law "}
 data: {"type": "token", "content": "says that..."}
-data: {"type": "done", "answer": "The second law says that...", "tool_steps": ["ask_material"]}
+data: {"type": "final", "answer": "The second law says that...", "tool_steps": ["ask_material"]}
+data: {"type": "done"}
 ```
-On failure:
+On failure (always followed by `done`):
 ```
-data: {"type": "error", "message": "The LLM rate limit was hit. Try again in a minute."}
+data: {"type": "error", "message": "The free-tier rate limit was reached. Wait a while or switch provider."}
 ```
 
 Notes for your side:
