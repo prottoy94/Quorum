@@ -1,0 +1,27 @@
+# Python bytecode and test/type-check caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and local secrets
+venv/
+.venv/
+.env
+.env.local
+.env.*.local
+
+# Local generated data
+cache/
+*.db
+*.db-wal
+*.db-shm
+
+# Build artifacts
+build/
+dist/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
