@@ -25,3 +25,13 @@ dist/
 # OS and editor files
 .DS_Store
 Thumbs.db
+
+# nestjs environment
+node_modules
+.env*
+!.env.example
+uploads/
+myenv/
+__pycache__
+.next/
+dist/
