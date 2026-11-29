@@ -1,8 +1,16 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+
+  app.enableCors({
+    origin: process.env.WEB_URL || "http://localhost:3000",
+    credentials: true,
+  });
+
+  await app.listen(4000);
+  console.log("api running on http://localhost:4000");
 }
-void bootstrap();
+
+bootstrap();
