@@ -1,0 +1,4 @@
+git status
+git add .
+git commit -m "feat: phase 0 - project setup"
+git push -u origin feat/phase-0-setup
