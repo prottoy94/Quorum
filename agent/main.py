@@ -2,7 +2,6 @@ import json
 import logging
 import sqlite3
 import uuid
-from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -10,17 +9,17 @@ from fastapi.responses import StreamingResponse
 from langgraph.checkpoint.sqlite import SqliteSaver
 from pydantic import BaseModel
 
+import store
 from agent import build_agent, make_message
 from llm import DEFAULT_PROVIDER, PROVIDERS, LLMError
-from tools import is_rate_limit, is_daily_limit
+from tools import is_rate_limit, is_daily_limit, register_material, make_material_line
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
 )
 logger = logging.getLogger(__name__)
 
-BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "chat_history.db"
+DB_PATH = store.BASE_DIR / "chat_history.db"
 
 app = FastAPI(title="Quorum Study Agent")
 
@@ -72,8 +71,25 @@ def check_chat_request(chat_request):
     if not thread_id:
         thread_id = str(uuid.uuid4())
 
-    message = make_message(user_name, message)
+    materials = register_materials(chat_request.materials, chat_request.group_id)
+    message = make_material_line(materials) + make_message(user_name, message)
     return message, provider, thread_id
+
+
+def register_materials(materials, group_id):
+    registered = []
+
+    for material in materials:
+        entry = register_material(
+            material.material_id,
+            material.file_name,
+            material.file_path,
+            material.mime_type,
+            group_id,
+        )
+        registered.append(entry["meta"])
+
+    return registered
 
 
 def get_agent(provider, group_id):

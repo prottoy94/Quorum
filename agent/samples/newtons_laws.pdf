@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 545 >>
+stream
+BT /F1 12 Tf 72 740 Td 16 TL
+(Newton's Laws of Motion - Study Notes) Tj T*
+() Tj T*
+(1. First law \(Inertia\): An object stays at rest, or keeps moving in a) Tj T*
+(straight line at the same speed, unless an outside force acts on it.) Tj T*
+(Example: a book on a table stays still until someone pushes it.) Tj T*
+() Tj T*
+(2. Second law: The force on an object equals its mass times its) Tj T*
+(acceleration. F = m x a. A heavier object needs more force to speed) Tj T*
+(up by the same amount. Unit of force: newton \(N\) = 1 kg m/s^2.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 350 >>
+stream
+BT /F1 12 Tf 72 740 Td 16 TL
+(3. Third law \(Action and reaction\): For every action there is an) Tj T*
+(equal and opposite reaction. When you push a wall, the wall pushes) Tj T*
+(back on you with the same force.) Tj T*
+() Tj T*
+(Practice question: A 2 kg cart accelerates at 3 m/s^2.) Tj T*
+(What force acts on it? Answer: F = 2 x 3 = 6 N.) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000787 00000 n 
+0000000913 00000 n 
+0000001314 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1440
+%%EOF
