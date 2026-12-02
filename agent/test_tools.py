@@ -52,6 +52,50 @@ def main():
     run_tool(tools, "Step 6: Another group's file", "read_material", {"material_id": "m4"}, expect_error=True)
     run_tool(tools, "Step 7: Unknown id", "read_material", {"material_id": "m99"}, expect_error=True)
 
+    store.delete_index("m1")
+    store.delete_index("m2")
+
+    run_tool(
+        tools,
+        "Step 8: Ask the PDF (builds the FAISS index)",
+        "ask_material",
+        {"material_id": "m1", "question": "What force acts on the 2 kg cart in the practice question?"},
+    )
+
+    if not store.index_path("m1").exists():
+        print("❌ The FAISS index was not saved to disk")
+        sys.exit(1)
+
+    store.upsert("m1", retriever=None)
+    run_tool(
+        tools,
+        "Step 9: Ask again (loads the saved index from disk)",
+        "ask_material",
+        {"material_id": "m1", "question": "What is the unit of force?"},
+    )
+
+    run_tool(
+        tools,
+        "Step 10: Ask the markdown notes",
+        "ask_material",
+        {"material_id": "m2", "question": "Give the everyday example of entropy."},
+    )
+
+    run_tool(
+        tools,
+        "Step 11: Question the file does not cover",
+        "ask_material",
+        {"material_id": "m1", "question": "Who won the 2018 football World Cup?"},
+    )
+
+    run_tool(
+        tools,
+        "Step 12: Ask another group's file",
+        "ask_material",
+        {"material_id": "m4", "question": "What is entropy?"},
+        expect_error=True,
+    )
+
     print("\n✅ All material tools work")
 
 

@@ -1,6 +1,6 @@
 import os
 
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
@@ -57,3 +57,13 @@ def get_llm(provider=DEFAULT_PROVIDER, temperature=0, max_tokens=None):
         )
 
     return llm
+
+
+def get_embeddings():
+    check_api_key("GOOGLE_API_KEY")
+
+    embedding_model = GoogleGenerativeAIEmbeddings(
+        model="gemini-embedding-2",
+        google_api_key=os.getenv("GOOGLE_API_KEY"),
+    )
+    return embedding_model

@@ -2,6 +2,7 @@
 langchain
 langchain-core
 langchain-community
+langchain-text-splitters
 langchain-google-genai
 langchain-groq
 langchain-openai
@@ -10,6 +11,7 @@ langgraph-checkpoint-sqlite
 python-dotenv
 pydantic
 pypdf
+faiss-cpu
 
 # Web app
 fastapi

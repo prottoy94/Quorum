@@ -1,8 +1,14 @@
+import re
+import shutil
 import threading
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent
+CACHE_DIR = BASE_DIR / "cache"
+INDEX_DIR = CACHE_DIR / "indexes"
+
+INDEX_DIR.mkdir(parents=True, exist_ok=True)
 
 
 materials = {}
@@ -23,6 +29,7 @@ def upsert(material_id, **fields):
                 "meta": None,
                 "text": None,
                 "pages": 0,
+                "retriever": None,
             }
 
         entry = materials[material_id]
@@ -55,3 +62,20 @@ def list_group_materials(group_id):
             group_materials.append(entry)
 
     return group_materials
+
+
+# ---------------------------------------------------------------------------
+# Step 3: FAISS index folders (one per material, saved in cache/indexes)
+# ---------------------------------------------------------------------------
+def safe_name(material_id):
+    return re.sub(r"[^A-Za-z0-9_-]", "_", str(material_id))
+
+
+def index_path(material_id):
+    return INDEX_DIR / safe_name(material_id)
+
+
+def delete_index(material_id):
+    folder = index_path(material_id)
+    if folder.exists():
+        shutil.rmtree(folder)
