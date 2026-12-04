@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 DB_PATH = store.BASE_DIR / "chat_history.db"
 
+MAX_MATERIALS = 3
+
 app = FastAPI(title="Quorum Study Agent")
 
 
@@ -68,6 +70,12 @@ def check_chat_request(chat_request):
             detail=f"Unknown provider '{provider}'. Use one of: {', '.join(PROVIDERS)}",
         )
 
+    if len(chat_request.materials) > MAX_MATERIALS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"You can ask about at most {MAX_MATERIALS} files at once.",
+        )
+
     if not thread_id:
         thread_id = str(uuid.uuid4())
 
@@ -101,7 +109,9 @@ def get_agent(provider, group_id):
 
 
 def friendly_agent_error(error):
-    if is_daily_limit(error):
+    if isinstance(error, LLMError):
+        message = str(error)
+    elif is_daily_limit(error):
         message = "The free-tier daily limit of this provider is used up. Switch provider (for example groq) or try again tomorrow."
     elif "tool_use_failed" in str(error) or "tool call validation" in str(error).lower():
         message = "The model called a tool the wrong way (free models do this sometimes). Type 'continue' to let it try again."
@@ -121,21 +131,42 @@ def make_event(event_type, data):
 # ---------------------------------------------------------------------------
 # Step 4: Streaming the agent's steps as server-sent events
 # ---------------------------------------------------------------------------
+def get_token(chunk):
+    message_chunk, metadata = chunk
+
+    if metadata.get("langgraph_node") != "model":
+        return ""
+
+    if getattr(message_chunk, "tool_call_chunks", None):
+        return ""
+
+    token = message_chunk.text
+    return token
+
+
 def stream_agent_events(agent, message, thread_id):
     config = {"configurable": {"thread_id": thread_id}}
     user_message = {"messages": [{"role": "user", "content": message}]}
+    tool_steps = []
 
     yield make_event("start", {"thread_id": thread_id})
 
     try:
-        for update in agent.stream(user_message, config=config, stream_mode="updates"):
-            for node_output in update.values():
+        for mode, chunk in agent.stream(user_message, config=config, stream_mode=["updates", "messages"]):
+            if mode == "messages":
+                token = get_token(chunk)
+                if token:
+                    yield make_event("token", {"content": token})
+                continue
+
+            for node_output in chunk.values():
                 if not node_output:
                     continue
 
                 for new_message in node_output.get("messages", []):
                     if new_message.type == "ai" and new_message.tool_calls:
                         for tool_call in new_message.tool_calls:
+                            tool_steps.append(tool_call["name"])
                             yield make_event(
                                 "tool_call",
                                 {"name": tool_call["name"], "args": tool_call["args"]},
@@ -148,7 +179,10 @@ def stream_agent_events(agent, message, thread_id):
                         )
 
                     elif new_message.type == "ai":
-                        yield make_event("final", {"answer": new_message.text})
+                        yield make_event(
+                            "final",
+                            {"answer": new_message.text, "tool_steps": tool_steps},
+                        )
 
     except Exception as error:
         logger.exception("Error while streaming the agent")
