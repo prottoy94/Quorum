@@ -30,6 +30,7 @@ def upsert(material_id, **fields):
                 "text": None,
                 "pages": 0,
                 "retriever": None,
+                "summaries": {},
             }
 
         entry = materials[material_id]
