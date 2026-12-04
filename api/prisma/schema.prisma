@@ -7,7 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 model User {
   id           String   @id @default(uuid())
   name         String
@@ -16,6 +15,7 @@ model User {
   createdAt    DateTime @default(now())
 
   memberships  GroupMember[]
+  messages     Message[]
 }
 
 model Group {
@@ -27,6 +27,8 @@ model Group {
   createdAt   DateTime @default(now())
 
   members     GroupMember[]
+  sessions    StudySession[]
+  messages    Message[]
 }
 
 model GroupMember {
@@ -45,4 +47,45 @@ model GroupMember {
 enum MemberRole {
   OWNER
   MEMBER
+}
+
+model StudySession {
+  id           String    @id @default(uuid())
+  groupId      String
+  startedById  String
+  agentEnabled Boolean   @default(false)
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+
+  group        Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  messages     Message[]
+}
+
+model Message {
+  id         String      @id @default(uuid())
+  groupId    String
+  sessionId  String?
+  userId     String?
+  channel    Channel     @default(CHAT)
+  role       MessageRole @default(USER)
+  content    String
+  materialId String?
+  createdAt  DateTime    @default(now())
+
+  group      Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  session    StudySession? @relation(fields: [sessionId], references: [id])
+  user       User?         @relation(fields: [userId], references: [id])
+
+  @@index([groupId, channel, createdAt])
+}
+
+enum Channel {
+  CHAT
+  AGENT
+}
+
+enum MessageRole {
+  USER
+  AGENT
+  SYSTEM
 }
