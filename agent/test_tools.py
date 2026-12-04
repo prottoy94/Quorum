@@ -96,6 +96,39 @@ def main():
         expect_error=True,
     )
 
+    run_tool(
+        tools,
+        "Step 13: Summarize the PDF",
+        "summarize_material",
+        {"material_id": "m1", "length": "Medium"},
+    )
+
+    run_tool(
+        tools,
+        "Step 13b: Summarize again (cached)",
+        "summarize_material",
+        {"material_id": "m1", "length": "Medium"},
+    )
+
+    quiz = run_tool(
+        tools,
+        "Step 14: Make a quiz from the notes",
+        "make_quiz",
+        {"material_id": "m2", "count": 3, "difficulty": "easy"},
+    )
+
+    if quiz.count("- A)") != 3:
+        print("❌ Expected 3 quiz questions")
+        sys.exit(1)
+
+    run_tool(
+        tools,
+        "Step 15: Summarize another group's file",
+        "summarize_material",
+        {"material_id": "m4"},
+        expect_error=True,
+    )
+
     print("\n✅ All material tools work")
 
 

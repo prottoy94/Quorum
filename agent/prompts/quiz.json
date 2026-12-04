@@ -1,0 +1,18 @@
+{
+    "name": "quiz",
+    "input_variables": [
+        "count",
+        "difficulty",
+        "file_name",
+        "material_text"
+    ],
+    "optional_variables": [],
+    "output_parser": null,
+    "partial_variables": {},
+    "metadata": null,
+    "tags": null,
+    "template": "You are a study assistant making a practice quiz for a small group of students.\nWrite a multiple-choice quiz about the study material whose text is given below.\n\n**File:** {file_name}\n**Number of questions:** {count}\n**Difficulty:** {difficulty} (easy = recall facts, medium = understand ideas, hard = apply ideas to new cases)\n\n**Important rules:**\n- Every question must be answerable from the material text alone.\n- Give exactly 4 options per question. Only one option is correct.\n- Make the wrong options believable, not silly.\n- The answer must be copied exactly from the options.\n- Cover different parts of the material, do not ask the same thing twice.\n\n--- MATERIAL TEXT START ---\n{material_text}\n--- MATERIAL TEXT END ---",
+    "template_format": "f-string",
+    "validate_template": false,
+    "_type": "prompt"
+}
