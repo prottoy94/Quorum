@@ -6,8 +6,8 @@ import './globals.css'
 const instrumentSans = Instrument_Sans({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Quorum – Study Agent',
-  description: 'Talk to the Quorum Study Agent',
+  title: 'Quorum – Live Room',
+  description: 'A live study room for a small group, with a Study Agent',
 }
 
 type RootLayoutProps = {

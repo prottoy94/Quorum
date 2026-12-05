@@ -1,0 +1,731 @@
+/* Styles for the Live Room. The colors (var(--...)) are set in app/globals.css. */
+
+.live-room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100vh;
+  padding-bottom: 14px;
+}
+
+/* ---------- Top bar ---------- */
+
+.room-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  min-height: 90px;
+  padding: 12px 24px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.room-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.divider {
+  width: 1px;
+  height: 36px;
+  background: var(--border);
+}
+
+.group-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.live-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.live-word {
+  font-weight: 600;
+  color: var(--dark-red);
+}
+
+.live-info {
+  color: var(--muted);
+}
+
+.room-controls,
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-button,
+.control-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  border: 1px solid var(--soft-border);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.icon-button {
+  justify-content: center;
+  width: 40px;
+  border-radius: 4px;
+}
+
+.control-button {
+  padding: 0 14px 0 12px;
+  border-radius: 10px;
+}
+
+.control-button .count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6f6b62;
+}
+
+.control-button.agent-on {
+  border-color: var(--ink);
+  background: var(--highlight);
+  font-weight: 600;
+}
+
+.control-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.you-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--tile);
+  color: var(--line);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.invite-button,
+.leave-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 14px;
+  border: none;
+  border-radius: 10px;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invite-button {
+  background: var(--purple);
+}
+
+.leave-button {
+  background: var(--red);
+}
+
+/* ---------- Middle row: tiles + main screen ---------- */
+
+.room-middle {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) 232px;
+  gap: 12px;
+  height: 460px;
+  margin: 0 14px;
+}
+
+.tile-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.member-tile {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--tile);
+  overflow: hidden;
+}
+
+.member-tile.speaking {
+  box-shadow: inset 0 0 0 2px var(--highlight);
+}
+
+.initials {
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #8c8a83;
+}
+
+.camera-dot {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.camera-on {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 25%);
+}
+
+.camera-off {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 25%);
+}
+
+.member-name {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 60%);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mic-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 60%);
+  color: var(--white);
+}
+
+.mic-badge.muted {
+  background: var(--red);
+}
+
+/* ---------- Main screen ---------- */
+
+.main-screen {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.empty-screen {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.empty-screen .hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.screen-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.screen-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.note-tag {
+  padding: 3px 7px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.note-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.presenter {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stop-button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #f0c9c1;
+  border-radius: 10px;
+  background: #fbeae6;
+  color: var(--dark-red);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The note looks like a page of lined notebook paper with a red margin line. */
+.notebook {
+  flex: 1;
+  overflow: auto;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #ede9e0 31px, #ede9e0 32px);
+  background-position: 0 23px;
+}
+
+.notebook-page {
+  min-height: 100%;
+  margin-left: 56px;
+  padding: 24px 40px 24px 24px;
+  border-left: 2px solid #edb6ac;
+}
+
+.notebook-page h1 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 64px;
+}
+
+.notebook-page p {
+  font-size: 16px;
+  line-height: 32px;
+  color: #2b2a26;
+}
+
+.notebook-page strong {
+  font-weight: 600;
+}
+
+.notebook-page .formula {
+  font-family: monospace;
+  font-size: 20px;
+  line-height: 64px;
+}
+
+/* A highlighter-pen mark behind the text. */
+.marker {
+  padding: 0 4px;
+  background: linear-gradient(to bottom, transparent 50%, var(--highlight) 50%, var(--highlight) 90%, transparent 90%);
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 20px;
+  margin-left: 2px;
+  vertical-align: -4px;
+  background: #2f6fdb;
+}
+
+.cursor-name {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #2f6fdb;
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: 10px;
+}
+
+/* ---------- Bottom panel: Study agent / Group chat ---------- */
+
+.agent-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 312px;
+  margin: 0 14px;
+  padding: 0 16px 14px;
+  background: #fbfaf7;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs {
+  display: flex;
+  gap: 20px;
+}
+
+.tab {
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tab.active {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.new-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dark-red);
+}
+
+.agent-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.send-away {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: var(--dark-red);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.agent-away {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.bring-agent {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--highlight);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Chat messages ---------- */
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-top: 2px;
+}
+
+.chat-empty {
+  margin: auto;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 72%;
+}
+
+.my-row {
+  align-self: flex-end;
+  justify-content: flex-end;
+}
+
+.chat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.my-row .chat-content {
+  align-items: flex-end;
+}
+
+.chat-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chat-meta strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--tile);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.agent-avatar {
+  border: 1px solid var(--ink);
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.chat-bubble {
+  padding: 9px 13px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.student-bubble {
+  border-radius: 14px 14px 14px 4px;
+  background: #ece8de;
+}
+
+.agent-bubble {
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--white);
+}
+
+.agent-bubble p {
+  margin: 0 0 8px;
+}
+
+.agent-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.agent-bubble h3 {
+  margin: 4px 0 8px;
+  font-size: 15px;
+}
+
+.agent-bubble ul,
+.agent-bubble ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.my-bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.waiting {
+  color: var(--muted);
+}
+
+/* "Study agent is writing…" with three grey dots */
+.typing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 38px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.typing-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8c8a83;
+}
+
+/* ---------- Ask box and quick buttons ---------- */
+
+.ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ask-box {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 6px 0 8px;
+  border: 1px solid #bdb8ac;
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.ask-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.file-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 8px;
+  border-radius: 3px;
+  background: #f1eee6;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.file-chip button {
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.ask-button {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ask-button:disabled,
+.soft-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quick-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.try-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.soft-button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--soft-border);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Small screens: everything stacks ---------- */
+
+@media (max-width: 900px) {
+  .room-middle {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .tile-column {
+    flex-direction: row;
+  }
+
+  .member-tile {
+    min-height: 160px;
+  }
+
+  .main-screen {
+    min-height: 420px;
+  }
+
+  .agent-panel {
+    height: 420px;
+  }
+}

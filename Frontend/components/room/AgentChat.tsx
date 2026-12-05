@@ -1,23 +1,14 @@
-'use client'
-
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { askAgent, type AgentEvent } from '@/lib/agent'
-import ChatMessage from './ChatMessage'
-import MaterialPicker from './MaterialPicker'
+import { currentUser } from '@/lib/roomData'
+import { currentTime } from '@/lib/time'
+import ChatBubble, { type ChatMessage } from './ChatBubble'
 import QuickButtons from './QuickButtons'
 
-// One message in the chat list.
-type Message = {
-  id: number
-  sender: string
-  text: string
-  isAgent: boolean
-}
+// The file that is on the main screen. Questions are about this file until you remove it.
+const sharedFile = { id: 'm1', name: 'newtons_laws.pdf' }
 
-const students = ['Nadia', 'Rahim', 'Arif', 'Sara', 'Tanvir']
-const providers = ['groq', 'gemini', 'openrouter']
-
-// What the student sees while the agent uses a tool.
+// What everyone sees while the agent uses a tool.
 const toolStatus: Record<string, string> = {
   list_materials: 'Study agent is checking the shared files…',
   read_material: 'Study agent is reading the file…',
@@ -31,13 +22,12 @@ function makeThreadId() {
   return crypto.randomUUID()
 }
 
-function StudyAgent() {
-  const [threadId, setThreadId] = useState(makeThreadId)
-  const [userName, setUserName] = useState('Nadia')
-  const [provider, setProvider] = useState('groq')
-  const [selectedIds, setSelectedIds] = useState<string[]>(['m1'])
-  const [messages, setMessages] = useState<Message[]>([])
+// The "Study agent" tab: the questions, the agent's answers and the Ask box.
+function AgentChat() {
+  const [threadId] = useState(makeThreadId)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
+  const [isFileAttached, setIsFileAttached] = useState(true)
   const [isAgentBusy, setIsAgentBusy] = useState(false)
   const [statusText, setStatusText] = useState('')
 
@@ -49,30 +39,12 @@ function StudyAgent() {
     chatBottomRef.current?.scrollIntoView({ block: 'nearest' })
   }, [messages])
 
-  function handleUserNameChange(event: ChangeEvent<HTMLSelectElement>) {
-    setUserName(event.target.value)
-  }
-
-  function handleProviderChange(event: ChangeEvent<HTMLSelectElement>) {
-    setProvider(event.target.value)
-  }
-
   function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
     setInput(event.target.value)
   }
 
-  // Ticks a file if it is not ticked, and unticks it if it is.
-  function toggleMaterial(id: string) {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((selectedId) => selectedId !== id))
-    } else {
-      setSelectedIds([...selectedIds, id])
-    }
-  }
-
-  function startNewSession() {
-    setThreadId(makeThreadId())
-    setMessages([])
+  function removeFile() {
+    setIsFileAttached(false)
   }
 
   // Replaces the text of the last message (the agent's answer that is being written).
@@ -110,17 +82,28 @@ function StudyAgent() {
       return
     }
 
-    const studentMessage = { id: Date.now(), sender: userName, text: text, isAgent: false }
-    const agentMessage = { id: Date.now() + 1, sender: 'Study agent', text: '', isAgent: true }
+    let note = ''
+    let materialIds: string[] = []
+    if (isFileAttached) {
+      note = `about ${sharedFile.name}`
+      materialIds = [sharedFile.id]
+    }
 
-    setMessages((current) => [...current, studentMessage, agentMessage])
+    const myMessage: ChatMessage = {
+      id: Date.now(), sender: currentUser, initials: 'TH', role: 'me', time: currentTime(), note: note, text: text,
+    }
+    const agentMessage: ChatMessage = {
+      id: Date.now() + 1, sender: 'Study agent', initials: '', role: 'agent', time: currentTime(), note: 'replying to you', text: '',
+    }
+
+    setMessages((current) => [...current, myMessage, agentMessage])
     setInput('')
     setIsAgentBusy(true)
     setStatusText('Study agent is thinking…')
 
     try {
       await askAgent(
-        { threadId: threadId, userName: userName, message: text, provider: provider, materialIds: selectedIds },
+        { threadId: threadId, userName: currentUser, message: text, provider: 'groq', materialIds: materialIds },
         handleAgentEvent,
       )
     } catch (error) {
@@ -141,64 +124,44 @@ function StudyAgent() {
   }
 
   return (
-    <section className="study-agent">
-      <div className="settings">
-        <label>
-          Asking as
-          <select value={userName} onChange={handleUserNameChange}>
-            {students.map((student) => (
-              <option key={student} value={student}>{student}</option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          Model
-          <select value={provider} onChange={handleProviderChange}>
-            {providers.map((name) => (
-              <option key={name} value={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-
-        <button type="button" className="soft-button" onClick={startNewSession}>
-          New session
-        </button>
+    <>
+      <div className="chat-messages">
+        {messages.length === 0 && (
+          <p className="chat-empty">Ask the Study agent about the note, the PDF, or anything you are studying.</p>
+        )}
+        {messages.map((message) => (
+          <ChatBubble key={message.id} message={message} />
+        ))}
+        {statusText && (
+          <p className="typing">
+            <span className="typing-dots"><span /><span /><span /></span>
+            {statusText}
+          </p>
+        )}
+        <div ref={chatBottomRef} />
       </div>
 
-      <MaterialPicker selectedIds={selectedIds} onToggle={toggleMaterial} />
-
-      <div className="chat">
-        <p className="section-title">Study agent</p>
-
-        <div className="messages">
-          {messages.length === 0 && (
-            <p className="empty">Ask the Study agent anything, or tick a file and press "Summarize this".</p>
+      <div className="ask-row">
+        <form className="ask-box" onSubmit={handleSubmit}>
+          {isFileAttached && (
+            <span className="file-chip">
+              {sharedFile.name}
+              <button type="button" onClick={removeFile} aria-label="Remove file from question">×</button>
+            </span>
           )}
-          {messages.map((message) => (
-            <ChatMessage key={message.id} sender={message.sender} text={message.text} isAgent={message.isAgent} />
-          ))}
-          <div ref={chatBottomRef} />
-        </div>
-
-        {statusText && <p className="status">{statusText}</p>}
-
-        <form className="ask-form" onSubmit={handleSubmit}>
           <input
             value={input}
             onChange={handleInputChange}
             placeholder="Ask about the note, the PDF, anything…"
             aria-label="Ask the Study agent"
           />
-          <button type="submit" className="ink-button" disabled={isAgentBusy}>
-            Ask
-          </button>
+          <button type="submit" className="ask-button" disabled={isAgentBusy}>Ask</button>
         </form>
 
         <QuickButtons disabled={isAgentBusy} onPick={sendMessage} />
       </div>
-    </section>
+    </>
   )
 }
 
-export default StudyAgent
+export default AgentChat
