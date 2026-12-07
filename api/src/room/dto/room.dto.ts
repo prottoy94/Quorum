@@ -1,5 +1,6 @@
 import { Transform } from "class-transformer";
-import { IsString, IsUUID, MaxLength, MinLength } from "class-validator";
+import { IsIn, IsObject, IsString, IsUUID, MaxLength, MinLength } from "class-validator";
+import { STAGE_TYPES } from "../../stage/stage.service";
 
 export class GroupRoomDto {
   @IsUUID()
@@ -15,4 +16,27 @@ export class ChatSendDto {
   @MinLength(1)
   @MaxLength(2000)
   content!: string;
+}
+
+export class StageShowDto {
+  @IsUUID()
+  groupId!: string;
+
+  @IsIn([...STAGE_TYPES])
+  type!: string;
+
+  @IsString()
+  @MaxLength(100)
+  itemId!: string;
+}
+
+export class NoteLiveDto {
+  @IsUUID()
+  groupId!: string;
+
+  @IsUUID()
+  noteId!: string;
+
+  @IsObject()
+  content!: Record<string, unknown>;
 }

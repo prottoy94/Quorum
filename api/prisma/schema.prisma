@@ -16,6 +16,7 @@ model User {
 
   memberships  GroupMember[]
   messages     Message[]
+  notes        Note[]
 }
 
 model Group {
@@ -29,6 +30,7 @@ model Group {
   members     GroupMember[]
   sessions    StudySession[]
   messages    Message[]
+  notes       Note[]
 }
 
 model GroupMember {
@@ -88,4 +90,19 @@ enum MessageRole {
   USER
   AGENT
   SYSTEM
+}
+model Note {
+  id        String   @id @default(uuid())
+  ownerId   String
+  groupId   String?
+  title     String
+  content   Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  owner     User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  group     Group? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId])
+  @@index([groupId])
 }

@@ -8,13 +8,17 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsException,
 } from "@nestjs/websockets";
+import { MemberRole } from "@prisma/client";
 import { Server, Socket } from "socket.io";
 import { GroupsService } from "../groups/groups.service";
 import { MessagesService } from "../messages/messages.service";
+import { NotesService } from "../notes/notes.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { SessionsService } from "../sessions/sessions.service";
-import { ChatSendDto, GroupRoomDto } from "./dto/room.dto";
+import { StageService } from "../stage/stage.service";
+import { ChatSendDto, GroupRoomDto, NoteLiveDto, StageShowDto } from "./dto/room.dto";
 import { PresenceService } from "./presence.service";
 import { WsErrorFilter } from "./ws-error.filter";
 
@@ -39,11 +43,13 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
     private readonly groups: GroupsService,
     private readonly sessions: SessionsService,
     private readonly messages: MessagesService,
+    private readonly notes: NotesService,
+    private readonly stage: StageService,
     private readonly presence: PresenceService,
   ) {}
 
-  // Runs for every new connection. Bad token = connection refused.
   afterInit(server: Server) {
+    // 1) every new connection must carry a valid token
     server.use(async (socket, next) => {
       try {
         const token: unknown = socket.handshake.auth?.token;
@@ -67,6 +73,11 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
         next(new Error("Unauthorized"));
       }
     });
+
+    // 2) whenever the stage changes (from a socket OR from REST), tell the room
+    this.stage.changes$.subscribe(({ groupId, stage }) => {
+      server.to(this.roomName(groupId)).emit("stage:changed", { stage });
+    });
   }
 
   @SubscribeMessage("room:join")
@@ -82,7 +93,7 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
 
     const session = await this.sessions.findOpen(body.groupId);
     client.emit("room:state", {
-      stage: null, // filled in on Day 4
+      stage: this.stage.get(body.groupId),
       agent: { enabled: session?.agentEnabled ?? false, busy: false },
     });
   }
@@ -97,6 +108,62 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
     const user = this.userOf(client);
     const message = await this.messages.createChat(body.groupId, user.id, body.content);
     this.server.to(this.roomName(body.groupId)).emit("chat:new", { message });
+  }
+
+  @SubscribeMessage("stage:show")
+  async onStageShow(@ConnectedSocket() client: Socket, @MessageBody() body: StageShowDto) {
+    const user = this.userOf(client);
+    await this.groups.checkMember(body.groupId, user.id);
+
+    if (body.type !== "note") {
+      throw new WsException("Only notes can be shown on the main screen for now");
+    }
+
+    await this.notes.assertCanPresent(body.itemId, body.groupId, user.id);
+
+    this.stage.show(body.groupId, {
+      type: "note",
+      itemId: body.itemId,
+      sharedBy: { userId: user.id, name: user.name },
+    });
+  }
+
+  @SubscribeMessage("stage:clear")
+  async onStageClear(@ConnectedSocket() client: Socket, @MessageBody() body: GroupRoomDto) {
+    const user = this.userOf(client);
+
+    const current = this.stage.get(body.groupId);
+    if (!current) {
+      return;
+    }
+
+    const membership = await this.groups.checkMember(body.groupId, user.id);
+    if (current.sharedBy.userId !== user.id && membership.role !== MemberRole.OWNER) {
+      throw new WsException("Only the presenter or the group owner can stop sharing");
+    }
+
+    this.stage.clear(body.groupId);
+  }
+
+  // The presenter types in the note on stage: pass it on to everyone else (not saved here)
+  @SubscribeMessage("note:live")
+  onNoteLive(@ConnectedSocket() client: Socket, @MessageBody() body: NoteLiveDto) {
+    const user = this.userOf(client);
+    const current = this.stage.get(body.groupId);
+
+    if (
+      !current ||
+      current.type !== "note" ||
+      current.itemId !== body.noteId ||
+      current.sharedBy.userId !== user.id
+    ) {
+      throw new WsException("Only the presenter can edit the note on the main screen");
+    }
+
+    client.to(this.roomName(body.groupId)).emit("note:updated", {
+      noteId: body.noteId,
+      content: body.content,
+    });
   }
 
   async handleDisconnect(client: Socket) {
@@ -123,7 +190,6 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
     await this.broadcastPresence(groupId);
   }
 
-  // Tells everyone in the room who is online (all group members, online or not)
   private async broadcastPresence(groupId: string) {
     try {
       const members = await this.prisma.groupMember.findMany({

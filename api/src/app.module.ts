@@ -5,9 +5,11 @@ import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
 import { GroupsModule } from "./groups/groups.module";
 import { MessagesModule } from "./messages/messages.module";
+import { NotesModule } from "./notes/notes.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { RoomModule } from "./room/room.module";
 import { SessionsModule } from "./sessions/sessions.module";
+import { StageModule } from "./stage/stage.module";
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { SessionsModule } from "./sessions/sessions.module";
     GroupsModule,
     SessionsModule,
     MessagesModule,
+    NotesModule,
+    StageModule,
     RoomModule,
   ],
   controllers: [AppController],
