@@ -16,6 +16,8 @@ model User {
 
   memberships  GroupMember[]
   messages     Message[]
+  notes        Note[]
+  materials    Material[]
 }
 
 model Group {
@@ -29,6 +31,8 @@ model Group {
   members     GroupMember[]
   sessions    StudySession[]
   messages    Message[]
+  notes       Note[]
+  materials   Material[]
 }
 
 model GroupMember {
@@ -88,4 +92,32 @@ enum MessageRole {
   USER
   AGENT
   SYSTEM
+}
+model Note {
+  id        String   @id @default(uuid())
+  ownerId   String
+  groupId   String?
+  title     String
+  content   Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  owner     User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  group     Group? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId])
+  @@index([groupId])
+}
+model Material {
+  id           String   @id @default(uuid())
+  groupId      String
+  uploadedById String
+  fileName     String
+  filePath     String
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+
+  group        Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  uploadedBy   User  @relation(fields: [uploadedById], references: [id])
 }

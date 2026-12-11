@@ -2,12 +2,14 @@ import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/commo
 import { MemberRole } from "@prisma/client";
 import { GroupsService } from "../groups/groups.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { StageService } from "../stage/stage.service";
 
 @Injectable()
 export class SessionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly groups: GroupsService,
+    private readonly stage: StageService,
   ) {}
 
   findOpen(groupId: string) {
@@ -49,9 +51,21 @@ export class SessionsService {
       );
     }
 
-    return this.prisma.studySession.update({
+    const ended = await this.prisma.studySession.update({
       where: { id: sessionId },
       data: { endedAt: new Date() },
+    });
+
+    this.stage.clear(session.groupId);
+    return ended;
+  }
+    // Brings the Study Agent in or sends it away (starts a session if none is open)
+  async setAgentEnabled(groupId: string, userId: string, enabled: boolean) {
+    const session = await this.start(groupId, userId);
+
+    return this.prisma.studySession.update({
+      where: { id: session.id },
+      data: { agentEnabled: enabled },
     });
   }
 }
