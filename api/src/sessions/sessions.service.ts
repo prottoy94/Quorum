@@ -59,4 +59,13 @@ export class SessionsService {
     this.stage.clear(session.groupId);
     return ended;
   }
+    // Brings the Study Agent in or sends it away (starts a session if none is open)
+  async setAgentEnabled(groupId: string, userId: string, enabled: boolean) {
+    const session = await this.start(groupId, userId);
+
+    return this.prisma.studySession.update({
+      where: { id: session.id },
+      data: { agentEnabled: enabled },
+    });
+  }
 }

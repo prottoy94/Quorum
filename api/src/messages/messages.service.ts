@@ -13,6 +13,8 @@ export class MessagesService {
     private readonly groups: GroupsService,
   ) {}
 
+  // ---------- group chat ----------
+
   async createChat(groupId: string, userId: string, content: string) {
     await this.groups.checkMember(groupId, userId);
 
@@ -36,6 +38,29 @@ export class MessagesService {
     return this.serialize(message);
   }
 
+  // ---------- study agent tab ----------
+
+  createAgentQuestion(
+    groupId: string,
+    sessionId: string,
+    userId: string,
+    content: string,
+    materialId: string | null,
+  ) {
+    return this.createAgentMessage({ groupId, sessionId, userId, role: MessageRole.USER, content, materialId });
+  }
+
+  createAgentAnswer(groupId: string, sessionId: string, content: string, materialId: string | null) {
+    return this.createAgentMessage({ groupId, sessionId, userId: null, role: MessageRole.AGENT, content, materialId });
+  }
+
+  // e.g. "Rahim brought the Study Agent into the room"
+  createSystem(groupId: string, sessionId: string, content: string) {
+    return this.createAgentMessage({ groupId, sessionId, userId: null, role: MessageRole.SYSTEM, content, materialId: null });
+  }
+
+  // ---------- history ----------
+
   async history(groupId: string, userId: string, channel: Channel, limit: number) {
     await this.groups.checkMember(groupId, userId);
 
@@ -48,6 +73,30 @@ export class MessagesService {
     });
 
     return rows.reverse().map((row) => this.serialize(row));
+  }
+
+  private async createAgentMessage(input: {
+    groupId: string;
+    sessionId: string;
+    userId: string | null;
+    role: MessageRole;
+    content: string;
+    materialId: string | null;
+  }) {
+    const message = await this.prisma.message.create({
+      data: {
+        groupId: input.groupId,
+        sessionId: input.sessionId,
+        userId: input.userId,
+        channel: Channel.AGENT,
+        role: input.role,
+        content: input.content,
+        materialId: input.materialId,
+      },
+      include: withSender,
+    });
+
+    return this.serialize(message);
   }
 
   private serialize(message: MessageWithSender) {
