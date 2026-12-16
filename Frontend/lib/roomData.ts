@@ -1,5 +1,5 @@
-// Example data for the Live Room.
-// Later this will come from the backend (the group, its members and who is online).
+// Example members for the Live Room tiles.
+// In Phase 3 the tiles will show the real members from the backend instead.
 
 export type Member = {
   name: string
@@ -8,16 +8,6 @@ export type Member = {
   isCameraOn: boolean
   isMuted: boolean
 }
-
-export const group = {
-  name: 'Thermodynamics Crew',
-  sessionTime: '42:18',
-  membersHere: 5,
-  maxMembers: 5,
-}
-
-// The person using this screen.
-export const currentUser = 'Tanvir'
 
 // The other 4 members. Two tiles on the left, two on the right.
 export const leftMembers: Member[] = [

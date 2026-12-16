@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import { group } from '@/lib/roomData'
+import { formatTime } from '@/lib/time'
 import {
   MicIcon, MicOffIcon, CameraIcon, CameraOffIcon, ScreenIcon,
   NotesIcon, FolderIcon, BotIcon, InviteIcon, LeaveIcon,
 } from '@/components/Icons'
 
 type TopBarProps = {
+  groupName: string
+  startedAt: string
+  onlineCount: number
+  memberCount: number
   isAgentOn: boolean
   onAgentButtonClick: () => void
+  onLeave: () => void
 }
 
 // The white bar at the top of the Live Room.
 // Left: group name and session time. Middle: room controls. Right: you, invite, leave.
-function TopBar({ isAgentOn, onAgentButtonClick }: TopBarProps) {
+function TopBar({ groupName, startedAt, onlineCount, memberCount, isAgentOn, onAgentButtonClick, onLeave }: TopBarProps) {
   const [isMuted, setIsMuted] = useState(false)
   const [isCameraOn, setIsCameraOn] = useState(false)
 
@@ -30,11 +35,13 @@ function TopBar({ isAgentOn, onAgentButtonClick }: TopBarProps) {
         <span className="logo">quorum</span>
         <span className="divider" />
         <div>
-          <p className="group-name">{group.name}</p>
+          <p className="group-name">{groupName}</p>
           <p className="live-line">
             <span className="live-dot" />
             <span className="live-word">Live</span>
-            <span className="live-info">· {group.sessionTime} · {group.membersHere} of {group.maxMembers} here</span>
+            <span className="live-info">
+              {startedAt && ` · started ${formatTime(startedAt)}`} · {onlineCount} of {memberCount} here
+            </span>
           </p>
         </div>
       </div>
@@ -60,7 +67,7 @@ function TopBar({ isAgentOn, onAgentButtonClick }: TopBarProps) {
       <div className="room-actions">
         <div className="you-box">You</div>
         <button className="invite-button"><InviteIcon /> Invite</button>
-        <button className="leave-button"><LeaveIcon /> Leave</button>
+        <button className="leave-button" onClick={onLeave}><LeaveIcon /> Leave</button>
       </div>
     </header>
   )

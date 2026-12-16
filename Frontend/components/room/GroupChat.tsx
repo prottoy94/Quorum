@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { currentUser } from '@/lib/roomData'
 import { currentTime } from '@/lib/time'
 import ChatBubble, { type ChatMessage } from './ChatBubble'
 
@@ -11,8 +10,12 @@ const exampleMessages: ChatMessage[] = [
   { id: 3, sender: 'Nadia', initials: 'NI', role: 'student', time: '14:05', note: '', text: 'I shared newtons_laws.pdf in Files.' },
 ]
 
+type GroupChatProps = {
+  userName: string
+}
+
 // The "Group chat" tab: messages between the members of the room.
-function GroupChat() {
+function GroupChat({ userName }: GroupChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(exampleMessages)
   const [input, setInput] = useState('')
 
@@ -36,7 +39,7 @@ function GroupChat() {
     }
 
     const myMessage: ChatMessage = {
-      id: Date.now(), sender: currentUser, initials: 'TH', role: 'me', time: currentTime(), note: '', text: input,
+      id: Date.now(), sender: userName, initials: '', role: 'me', time: currentTime(), note: '', text: input,
     }
 
     setMessages([...messages, myMessage])

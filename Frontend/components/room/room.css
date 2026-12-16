@@ -155,6 +155,17 @@
   background: var(--red);
 }
 
+/* "Joining the room…" or an error, shown under the top bar */
+.room-message {
+  margin: 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #f0c9c1;
+  border-radius: 6px;
+  background: #fbeae6;
+  font-size: 14px;
+  color: var(--dark-red);
+}
+
 /* ---------- Middle row: tiles + main screen ---------- */
 
 .room-middle {

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { askAgent, type AgentEvent } from '@/lib/agent'
-import { currentUser } from '@/lib/roomData'
 import { currentTime } from '@/lib/time'
 import ChatBubble, { type ChatMessage } from './ChatBubble'
 import QuickButtons from './QuickButtons'
@@ -22,8 +21,12 @@ function makeThreadId() {
   return crypto.randomUUID()
 }
 
+type AgentChatProps = {
+  userName: string
+}
+
 // The "Study agent" tab: the questions, the agent's answers and the Ask box.
-function AgentChat() {
+function AgentChat({ userName }: AgentChatProps) {
   const [threadId] = useState(makeThreadId)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
@@ -90,7 +93,7 @@ function AgentChat() {
     }
 
     const myMessage: ChatMessage = {
-      id: Date.now(), sender: currentUser, initials: 'TH', role: 'me', time: currentTime(), note: note, text: text,
+      id: Date.now(), sender: userName, initials: '', role: 'me', time: currentTime(), note: note, text: text,
     }
     const agentMessage: ChatMessage = {
       id: Date.now() + 1, sender: 'Study agent', initials: '', role: 'agent', time: currentTime(), note: 'replying to you', text: '',
@@ -103,7 +106,7 @@ function AgentChat() {
 
     try {
       await askAgent(
-        { threadId: threadId, userName: currentUser, message: text, provider: 'groq', materialIds: materialIds },
+        { threadId: threadId, userName: userName, message: text, provider: 'groq', materialIds: materialIds },
         handleAgentEvent,
       )
     } catch (error) {

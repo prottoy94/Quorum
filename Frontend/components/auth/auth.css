@@ -1,0 +1,256 @@
+/* Styles for the Log in, Register and home pages. The colors (var(--...)) are set in app/globals.css. */
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.auth-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 90px;
+  padding: 12px 40px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.top-link {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.top-link a,
+.switch-text a {
+  font-weight: 600;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.auth-columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.auth-form-side,
+.auth-story-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+}
+
+.auth-form-side {
+  border-right: 1px solid var(--line);
+}
+
+/* ---------- Form ---------- */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-form h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.form-intro {
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #bdb8ac;
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 15px;
+}
+
+.auth-form input:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.error {
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--dark-red);
+}
+
+.server-error {
+  padding: 10px 12px;
+  border: 1px solid #f0c9c1;
+  border-radius: 10px;
+  background: #fbeae6;
+  font-size: 14px;
+  color: var(--dark-red);
+}
+
+.dark-button {
+  height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dark-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switch-text {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- The notebook card on the right ---------- */
+
+.story-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 32px 40px 32px 72px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--white);
+  background-image:
+    linear-gradient(to right, transparent 54px, #edb6ac 54px, #edb6ac 56px, transparent 56px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #ede9e0 31px, #ede9e0 32px);
+}
+
+.story-card h1 {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 64px;
+}
+
+.story-card p {
+  font-size: 16px;
+  line-height: 32px;
+  color: #2b2a26;
+}
+
+.story-label {
+  font-size: 13px !important;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted) !important;
+}
+
+.marker {
+  padding: 0 4px;
+  background: linear-gradient(to bottom, transparent 52%, var(--highlight) 52%, var(--highlight) 90%, transparent 90%);
+}
+
+/* ---------- Home page: my groups ---------- */
+
+.home-box {
+  width: 100%;
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-box h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.group-item:hover {
+  border-color: #8c8a83;
+}
+
+.group-item-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.group-item-info {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.home-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.text-button {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--dark-red);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Small screens: the notebook card is hidden ---------- */
+
+@media (max-width: 900px) {
+  .auth-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-form-side {
+    border-right: none;
+  }
+
+  .auth-story-side {
+    display: none;
+  }
+}

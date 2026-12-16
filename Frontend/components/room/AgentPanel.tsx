@@ -3,13 +3,14 @@ import AgentChat from './AgentChat'
 import GroupChat from './GroupChat'
 
 type AgentPanelProps = {
+  userName: string
   isAgentOn: boolean
   onBringAgent: () => void
   onSendAgentAway: () => void
 }
 
 // The panel at the bottom of the Live Room, with two tabs: "Study agent" and "Group chat".
-function AgentPanel({ isAgentOn, onBringAgent, onSendAgentAway }: AgentPanelProps) {
+function AgentPanel({ userName, isAgentOn, onBringAgent, onSendAgentAway }: AgentPanelProps) {
   const [activeTab, setActiveTab] = useState('agent')
 
   function showAgentTab() {
@@ -40,9 +41,9 @@ function AgentPanel({ isAgentOn, onBringAgent, onSendAgentAway }: AgentPanelProp
         )}
       </div>
 
-      {activeTab === 'chat' && <GroupChat />}
+      {activeTab === 'chat' && <GroupChat userName={userName} />}
 
-      {activeTab === 'agent' && isAgentOn && <AgentChat />}
+      {activeTab === 'agent' && isAgentOn && <AgentChat userName={userName} />}
 
       {activeTab === 'agent' && !isAgentOn && (
         <div className="agent-away">
