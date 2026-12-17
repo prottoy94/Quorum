@@ -1,8 +1,9 @@
-import LiveRoom from '@/components/room/LiveRoom'
+import Dashboard from '@/components/dashboard/Dashboard'
 
-// The home page shows the Live Room.
+// The home page: http://localhost:3000
+// It shows the Dashboard. If you are not logged in, it sends you to the Log in page.
 function HomePage() {
-  return <LiveRoom />
+  return <Dashboard />
 }
 
 export default HomePage

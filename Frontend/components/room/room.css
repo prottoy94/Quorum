@@ -155,6 +155,17 @@
   background: var(--red);
 }
 
+/* "Joining the room…" or an error, shown under the top bar */
+.room-message {
+  margin: 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #f0c9c1;
+  border-radius: 6px;
+  background: #fbeae6;
+  font-size: 14px;
+  color: var(--dark-red);
+}
+
 /* ---------- Middle row: tiles + main screen ---------- */
 
 .room-middle {
@@ -222,6 +233,31 @@
   color: var(--white);
   font-size: 13px;
   font-weight: 500;
+}
+
+/* A member of the group who is not in the room right now */
+.member-tile.away {
+  opacity: 0.45;
+}
+
+.away-label {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a8a59d;
+}
+
+/* A seat nobody has taken yet (the group has fewer than 5 members) */
+.member-tile.empty-seat {
+  background: transparent;
+  border: 1px dashed #8c8a83;
+}
+
+.empty-seat-text {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .mic-badge {
@@ -448,6 +484,19 @@
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* The content of one tab. The tab you are not looking at gets the "hidden" attribute. */
+.tab-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tab-content[hidden] {
+  display: none;
 }
 
 .agent-away {
