@@ -93,10 +93,10 @@ function AgentChat({ userName }: AgentChatProps) {
     }
 
     const myMessage: ChatMessage = {
-      id: Date.now(), sender: userName, initials: '', role: 'me', time: currentTime(), note: note, text: text,
+      id: `me-${Date.now()}`, sender: userName, initials: '', role: 'me', time: currentTime(), note: note, text: text,
     }
     const agentMessage: ChatMessage = {
-      id: Date.now() + 1, sender: 'Study agent', initials: '', role: 'agent', time: currentTime(), note: 'replying to you', text: '',
+      id: `agent-${Date.now()}`, sender: 'Study agent', initials: '', role: 'agent', time: currentTime(), note: 'replying to you', text: '',
     }
 
     setMessages((current) => [...current, myMessage, agentMessage])

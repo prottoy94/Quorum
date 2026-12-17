@@ -1,31 +1,90 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { currentTime } from '@/lib/time'
+import { apiRequest } from '@/lib/api'
+import { getSocket } from '@/lib/socket'
+import { makeInitials } from '@/lib/names'
+import { formatTime } from '@/lib/time'
+import type { ServerMessage } from '@/lib/types'
 import ChatBubble, { type ChatMessage } from './ChatBubble'
 
-// Example messages so the group chat is not empty.
-// Later the messages will come from the other members in real time.
-const exampleMessages: ChatMessage[] = [
-  { id: 1, sender: 'Arif', initials: 'AH', role: 'student', time: '14:02', note: '', text: 'Can we do the second law again after this?' },
-  { id: 2, sender: 'Sara', initials: 'SK', role: 'student', time: '14:03', note: '', text: 'My mic is acting up, I will type here for now.' },
-  { id: 3, sender: 'Nadia', initials: 'NI', role: 'student', time: '14:05', note: '', text: 'I shared newtons_laws.pdf in Files.' },
-]
-
 type GroupChatProps = {
-  userName: string
+  groupId: string
+  myUserId: string
+  onNewMessage: () => void // tells the panel "someone else wrote a message" (for the "new" count)
+}
+
+// Turns a message from the backend into the shape ChatBubble shows.
+function toChatMessage(message: ServerMessage, myUserId: string): ChatMessage {
+  const senderName = message.user ? message.user.name : 'Someone'
+  const isMine = message.user !== null && message.user.id === myUserId
+
+  return {
+    id: message.id,
+    sender: senderName,
+    initials: makeInitials(senderName),
+    role: isMine ? 'me' : 'student',
+    time: formatTime(message.createdAt),
+    note: '',
+    text: message.content,
+  }
 }
 
 // The "Group chat" tab: messages between the members of the room.
-function GroupChat({ userName }: GroupChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(exampleMessages)
+//  1. When it opens, it loads the old messages.
+//  2. Sending a message goes to the backend ("chat:send").
+//  3. The backend sends every new message to everyone in the room ("chat:new"),
+//     including the person who wrote it. So we only add messages when they come back.
+function GroupChat({ groupId, myUserId, onNewMessage }: GroupChatProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
+  const [statusText, setStatusText] = useState('Loading messages…')
 
   // An empty div at the bottom of the chat. We scroll to it so the newest message is visible.
   const chatBottomRef = useRef<HTMLDivElement>(null)
+
+  // Runs when the chat opens (we need to know who "me" is first).
+  useEffect(() => {
+    if (!myUserId) {
+      return
+    }
+
+    loadOldMessages()
+
+    const socket = getSocket()
+
+    // A new message from anyone in the room.
+    function handleNewMessage(data: { message: ServerMessage }) {
+      const newMessage = toChatMessage(data.message, myUserId)
+      setMessages((current) => [...current, newMessage])
+
+      if (newMessage.role !== 'me') {
+        onNewMessage()
+      }
+    }
+
+    socket.on('chat:new', handleNewMessage)
+
+    // Runs when you leave the room: stop listening.
+    return () => {
+      socket.off('chat:new', handleNewMessage)
+    }
+  }, [groupId, myUserId])
 
   // Runs every time a new message is added.
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ block: 'nearest' })
   }, [messages])
+
+  async function loadOldMessages() {
+    try {
+      const oldMessages: ServerMessage[] = await apiRequest(`/groups/${groupId}/messages?channel=CHAT`)
+      setMessages(oldMessages.map((message) => toChatMessage(message, myUserId)))
+      setStatusText('')
+    } catch (error) {
+      if (error instanceof Error) {
+        setStatusText(error.message)
+      }
+    }
+  }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
     setInput(event.target.value)
@@ -38,17 +97,17 @@ function GroupChat({ userName }: GroupChatProps) {
       return
     }
 
-    const myMessage: ChatMessage = {
-      id: Date.now(), sender: userName, initials: '', role: 'me', time: currentTime(), note: '', text: input,
-    }
-
-    setMessages([...messages, myMessage])
+    getSocket().emit('chat:send', { groupId: groupId, content: input.trim() })
     setInput('')
   }
 
   return (
     <>
       <div className="chat-messages">
+        {statusText && <p className="chat-empty">{statusText}</p>}
+        {!statusText && messages.length === 0 && (
+          <p className="chat-empty">No messages yet. Say hi to your group!</p>
+        )}
         {messages.map((message) => (
           <ChatBubble key={message.id} message={message} />
         ))}
@@ -62,6 +121,7 @@ function GroupChat({ userName }: GroupChatProps) {
             onChange={handleInputChange}
             placeholder="Message the group…"
             aria-label="Message the group"
+            maxLength={2000}
           />
           <button type="submit" className="ask-button">Send</button>
         </form>

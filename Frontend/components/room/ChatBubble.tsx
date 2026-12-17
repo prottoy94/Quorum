@@ -4,7 +4,7 @@ import { BotIcon } from '@/components/Icons'
 // One chat message.
 // role "student" = another member (left), "me" = you (right), "agent" = the Study agent (left).
 export type ChatMessage = {
-  id: number
+  id: string
   sender: string
   initials: string
   role: 'student' | 'me' | 'agent'

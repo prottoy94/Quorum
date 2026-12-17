@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { apiRequest } from '@/lib/api'
 import { getUser } from '@/lib/auth'
 import { getSocket } from '@/lib/socket'
-import { leftMembers, rightMembers } from '@/lib/roomData'
+import type { RoomMember } from '@/lib/types'
 import TopBar from './TopBar'
 import MemberTile from './MemberTile'
 import MainScreen from './MainScreen'
@@ -16,12 +16,8 @@ type LiveRoomProps = {
   groupId: string
 }
 
-// One member in the "room:presence" message from the backend.
-type PresenceMember = {
-  userId: string
-  name: string
-  online: boolean
-}
+// A group has at most 5 members: you, and 4 others in the tiles.
+const TILE_COUNT = 4
 
 // The whole Live Room screen:
 //  - top bar
@@ -29,11 +25,11 @@ type PresenceMember = {
 //  - the Study agent / Group chat panel at the bottom
 function LiveRoom({ groupId }: LiveRoomProps) {
   const router = useRouter()
+  const [myUserId, setMyUserId] = useState('')
   const [userName, setUserName] = useState('')
   const [groupName, setGroupName] = useState('Loading…')
   const [startedAt, setStartedAt] = useState('')
-  const [memberCount, setMemberCount] = useState(0)
-  const [onlineCount, setOnlineCount] = useState(0)
+  const [roomMembers, setRoomMembers] = useState<RoomMember[]>([])
   const [roomMessage, setRoomMessage] = useState('Joining the room…')
 
   // Is the Study agent in the room? The top bar button and the panel both change it.
@@ -49,6 +45,7 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       return
     }
 
+    setMyUserId(user.id)
     setUserName(user.name)
     loadRoom()
 
@@ -59,11 +56,9 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       socket.emit('room:join', { groupId: groupId })
     }
 
-    // The backend sends the member list every time someone joins or leaves.
-    function handlePresence(data: { members: PresenceMember[] }) {
-      const onlineMembers = data.members.filter((member) => member.online)
-      setOnlineCount(onlineMembers.length)
-      setMemberCount(data.members.length)
+    // The backend sends the member list every time someone joins or leaves the room.
+    function handlePresence(data: { members: RoomMember[] }) {
+      setRoomMembers(data.members)
       setRoomMessage('') // we are in the room
     }
 
@@ -100,7 +95,6 @@ function LiveRoom({ groupId }: LiveRoomProps) {
     try {
       const group = await apiRequest(`/groups/${groupId}`)
       setGroupName(group.name)
-      setMemberCount(group.members.length)
 
       const session = await apiRequest(`/groups/${groupId}/sessions/start`, 'POST')
       setStartedAt(session.startedAt)
@@ -127,13 +121,26 @@ function LiveRoom({ groupId }: LiveRoomProps) {
     router.push(`/groups/${groupId}`) // back to the group's home page; the cleanup above tells the backend we left
   }
 
+  // How many members are in the room right now.
+  const onlineCount = roomMembers.filter((member) => member.online).length
+
+  // The 4 tiles show the OTHER members (you are not in a tile).
+  // If the group has fewer than 5 members, the rest of the tiles are empty seats (null).
+  const otherMembers = roomMembers.filter((member) => member.userId !== myUserId)
+  const seats: (RoomMember | null)[] = []
+  for (let index = 0; index < TILE_COUNT; index++) {
+    seats.push(otherMembers[index] || null)
+  }
+  const leftSeats = seats.slice(0, 2)
+  const rightSeats = seats.slice(2, 4)
+
   return (
     <div className="live-room">
       <TopBar
         groupName={groupName}
         startedAt={startedAt}
         onlineCount={onlineCount}
-        memberCount={memberCount}
+        memberCount={roomMembers.length}
         isAgentOn={isAgentOn}
         onAgentButtonClick={toggleAgent}
         onLeave={leaveRoom}
@@ -143,21 +150,23 @@ function LiveRoom({ groupId }: LiveRoomProps) {
 
       <div className="room-middle">
         <div className="tile-column">
-          {leftMembers.map((member) => (
-            <MemberTile key={member.name} member={member} />
+          {leftSeats.map((member, index) => (
+            <MemberTile key={member ? member.userId : `empty-left-${index}`} member={member} />
           ))}
         </div>
 
         <MainScreen />
 
         <div className="tile-column">
-          {rightMembers.map((member) => (
-            <MemberTile key={member.name} member={member} />
+          {rightSeats.map((member, index) => (
+            <MemberTile key={member ? member.userId : `empty-right-${index}`} member={member} />
           ))}
         </div>
       </div>
 
       <AgentPanel
+        groupId={groupId}
+        myUserId={myUserId}
         userName={userName}
         isAgentOn={isAgentOn}
         onBringAgent={bringAgent}

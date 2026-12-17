@@ -1,4 +1,5 @@
 import type { GroupMember } from '@/lib/types'
+import { makeInitials } from '@/lib/names'
 
 type MemberListProps = {
   members: GroupMember[]
@@ -6,13 +7,6 @@ type MemberListProps = {
   isOwner: boolean
   onRemove: (member: GroupMember) => void
   onLeave: () => void
-}
-
-// Makes the initials for a name: "Nadia Islam" -> "NI".
-function makeInitials(name: string) {
-  const words = name.trim().split(' ')
-  const initials = words.map((word) => word[0]).join('')
-  return initials.slice(0, 2).toUpperCase()
 }
 
 // The members of the group.

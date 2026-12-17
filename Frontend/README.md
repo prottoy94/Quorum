@@ -10,7 +10,7 @@ The Next.js + React frontend of Quorum.
 | Group Home | `/groups/<groupId>` | Join live session, notes, files, invite code, members (remove / leave) |
 | Live Room | `/room/<groupId>` | The study room of one group |
 
-What is real so far (Phases 1 and 2):
+What is real so far (Phases 1, 2 and 3):
 
 - Log in, Register and Log out talk to the NestJS backend (`api/`).
 - Dashboard: create a group, join one with its code, see all your groups.
@@ -20,8 +20,11 @@ What is real so far (Phases 1 and 2):
   the real group name, start time and "X of Y here". Leave goes back to the Group Home.
 - The **Study agent** tab talks to the Python agent in `agent/` (through the temporary
   `/api/agent` route, until Phase 5).
-- The member tiles, the note on the main screen and the group chat still show example data
-  (Phases 3 and 4).
+- The member tiles show the other members of the group: bright when they are in the room,
+  faded with "away" when they are not, and "Empty seat" when the group has fewer than 5 members.
+- The **Group chat** tab loads the old messages, sends new ones through the socket, and shows
+  everyone's messages live. While you are on the Study agent tab it counts "N new".
+- The note on the main screen still shows example data (Phase 4).
 
 ## Run it
 
@@ -91,11 +94,11 @@ AGENT_URL=http://127.0.0.1:8000
 | `components/group/group.css` | Group Home styles |
 | `components/room/LiveRoom.tsx` | Puts the whole room together, joins the room through the socket |
 | `components/room/TopBar.tsx` | Group name, start time, mic/camera, Share screen, Notes, Files, Study agent, Invite, Leave |
-| `components/room/MemberTile.tsx` | One member's tile: initials, camera dot, name, mic badge |
+| `components/room/MemberTile.tsx` | One member's tile: in the room, away, or an empty seat |
 | `components/room/MainScreen.tsx` | The shared note in the middle, with Stop sharing |
-| `components/room/AgentPanel.tsx` | The bottom panel with the two tabs |
+| `components/room/AgentPanel.tsx` | The bottom panel with the two tabs and the "N new" count |
 | `components/room/AgentChat.tsx` | The Study agent tab |
-| `components/room/GroupChat.tsx` | The Group chat tab |
+| `components/room/GroupChat.tsx` | The Group chat tab: old messages, `chat:send` and `chat:new` |
 | `components/room/ChatBubble.tsx` | One chat message |
 | `components/room/QuickButtons.tsx` | Summarize this / Quiz us / Explain simpler |
 | `components/room/room.css` | All the Live Room styles |
@@ -104,7 +107,7 @@ AGENT_URL=http://127.0.0.1:8000
 | `lib/auth.ts` | `saveLogin()`, `getToken()`, `getUser()`, `logout()` |
 | `lib/socket.ts` | `getSocket()`: the one live connection to the backend |
 | `lib/agent.ts` | `askAgent()`: calls `/api/agent` and reads the event stream |
-| `lib/roomData.ts` | Example members for the tiles (until Phase 3) |
 | `lib/materials.ts` | The sample files from `agent/samples` |
+| `lib/names.ts` | `makeInitials()`: "Nadia Islam" -> "NI" |
 | `lib/time.ts` | `currentTime()`, `formatTime()` and `formatDate()` |
-| `lib/types.ts` | The shapes of the data the backend sends (groups, members, notes, files) |
+| `lib/types.ts` | The shapes of the data the backend sends (groups, members, room members, chat messages, notes, files) |

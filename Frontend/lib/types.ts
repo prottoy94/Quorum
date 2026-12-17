@@ -32,6 +32,21 @@ export type GroupDetails = {
   members: GroupMember[]
 }
 
+// One member in the "room:presence" message: is this person in the Live Room right now?
+export type RoomMember = {
+  userId: string
+  name: string
+  online: boolean
+}
+
+// One group chat message, from GET /groups/:id/messages or the "chat:new" message
+export type ServerMessage = {
+  id: string
+  content: string
+  createdAt: string
+  user: { id: string; name: string } | null
+}
+
 // One note in the list from GET /groups/:id/notes
 export type NoteSummary = {
   id: string
