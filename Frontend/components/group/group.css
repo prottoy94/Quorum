@@ -1,0 +1,267 @@
+/* Styles for the Group Home page. Buttons, boxes and form fields are in components/app-page.css. */
+
+.breadcrumb {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.breadcrumb a {
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.breadcrumb span {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.group-description {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.back-button {
+  align-self: flex-start;
+}
+
+/* ---------- The dark "Study room" banner ---------- */
+
+.room-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.room-banner-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.room-banner-text {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #c9c5ba;
+}
+
+/* ---------- Two columns: notes and files | invite and members ---------- */
+
+.group-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.group-main-column,
+.group-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---------- Notes ---------- */
+
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+/* A small card that looks like lined notebook paper */
+.note-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--white);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, #f0ece3 23px, #f0ece3 24px);
+}
+
+.note-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.note-info {
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+/* ---------- Files ---------- */
+
+.file-table {
+  padding: 0;
+}
+
+.file-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 110px 80px 70px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ede9e0;
+  font-size: 14px;
+}
+
+.file-row:last-child {
+  border-bottom: none;
+}
+
+.file-type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 32px;
+  border-radius: 6px;
+  background: #fbeae6;
+  color: var(--dark-red);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.file-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-info {
+  color: var(--muted);
+}
+
+/* ---------- Invite code ---------- */
+
+.invite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.small-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.invite-code {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+/* ---------- Members ---------- */
+
+.box-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.member-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.member-initials {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--tile);
+  color: var(--line);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.member-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.you-label {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.owner-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.app-page .text-button {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: var(--dark-red);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.leave-link {
+  margin-top: 8px;
+}
+
+/* ---------- Small screens: one column ---------- */
+
+@media (max-width: 900px) {
+  .group-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .file-row {
+    grid-template-columns: 44px minmax(0, 1fr) 70px;
+  }
+
+  .file-row .file-info:nth-child(3),
+  .file-row .file-info:nth-child(5) {
+    display: none;
+  }
+}

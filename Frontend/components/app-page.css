@@ -1,0 +1,184 @@
+/* Styles shared by the Dashboard and Group Home pages.
+   Every rule starts with .app-page, so these styles never change the Live Room or Log in pages.
+   Colors are set in app/globals.css. */
+
+.app-page {
+  min-height: 100vh;
+}
+
+/* ---------- Top bar ---------- */
+
+.app-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 90px;
+  padding: 12px 40px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-top-bar-left,
+.app-top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.app-top-bar .logo {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-link {
+  padding: 10px 0;
+  border-bottom: 2px solid var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.user-box {
+  padding: 8px 12px;
+  border: 1px solid var(--soft-border);
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.logout-button {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--soft-border);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Page content ---------- */
+
+.app-page main {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.app-page h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.app-page .section-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.app-page .page-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.app-page .page-error,
+.app-page .form-error {
+  font-size: 13px;
+  color: var(--dark-red);
+}
+
+.app-page .page-error {
+  padding: 10px 14px;
+  border: 1px solid #f0c9c1;
+  border-radius: 6px;
+  background: #fbeae6;
+  font-size: 14px;
+}
+
+/* A white box with a thin border, used for cards and sections */
+.app-page .box {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+}
+
+/* ---------- Buttons ---------- */
+
+.app-page .dark-button,
+.app-page .soft-button,
+.app-page .yellow-button,
+.app-page .red-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-page .dark-button {
+  border: none;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.app-page .soft-button {
+  border: 1px solid var(--soft-border);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.app-page .yellow-button {
+  border: 1px solid var(--ink);
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.app-page .red-button {
+  border: 1px solid #f0c9c1;
+  background: #fbeae6;
+  color: var(--dark-red);
+}
+
+.app-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Form fields ---------- */
+
+.app-page input,
+.app-page textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #bdb8ac;
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.app-page input:focus,
+.app-page textarea:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}

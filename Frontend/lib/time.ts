@@ -7,3 +7,8 @@ export function currentTime() {
 export function formatTime(dateText: string) {
   return new Date(dateText).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 }
+
+// Turns a date from the backend into "16 Dec".
+export function formatDate(dateText: string) {
+  return new Date(dateText).toLocaleDateString([], { day: 'numeric', month: 'short' })
+}

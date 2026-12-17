@@ -1,4 +1,4 @@
-/* Styles for the Log in, Register and home pages. The colors (var(--...)) are set in app/globals.css. */
+/* Styles for the Log in and Register pages. The colors (var(--...)) are set in app/globals.css. */
 
 .auth-page {
   display: flex;
@@ -170,73 +170,6 @@
 .marker {
   padding: 0 4px;
   background: linear-gradient(to bottom, transparent 52%, var(--highlight) 52%, var(--highlight) 90%, transparent 90%);
-}
-
-/* ---------- Home page: my groups ---------- */
-
-.home-box {
-  width: 100%;
-  max-width: 520px;
-  margin: 48px auto;
-  padding: 0 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.home-box h2 {
-  margin: 0;
-  font-size: 26px;
-}
-
-.group-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.group-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--white);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.group-item:hover {
-  border-color: #8c8a83;
-}
-
-.group-item-name {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.group-item-info {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.home-note {
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.text-button {
-  align-self: flex-start;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--dark-red);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ---------- Small screens: the notebook card is hidden ---------- */

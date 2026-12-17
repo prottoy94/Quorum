@@ -124,7 +124,7 @@ function LiveRoom({ groupId }: LiveRoomProps) {
   }
 
   function leaveRoom() {
-    router.push('/') // the cleanup above tells the backend we left
+    router.push(`/groups/${groupId}`) // back to the group's home page; the cleanup above tells the backend we left
   }
 
   return (

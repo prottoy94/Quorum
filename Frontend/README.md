@@ -6,14 +6,18 @@ The Next.js + React frontend of Quorum.
 |---|---|---|
 | Log in | `/login` | Log in with email and password |
 | Register | `/register` | Create an account (you are logged in straight away) |
-| Home | `/` | Your groups, each with a link to its Live Room (the full Dashboard comes in Phase 2) |
+| Dashboard | `/` | Your groups, Join with an invite code, New group |
+| Group Home | `/groups/<groupId>` | Join live session, notes, files, invite code, members (remove / leave) |
 | Live Room | `/room/<groupId>` | The study room of one group |
 
-What is real so far (Phase 1):
+What is real so far (Phases 1 and 2):
 
 - Log in, Register and Log out talk to the NestJS backend (`api/`).
+- Dashboard: create a group, join one with its code, see all your groups.
+- Group Home: the invite code with Copy, the members (the owner can remove members, everyone
+  can leave), and the group's shared notes and files.
 - The Live Room joins the group's room through Socket.IO, starts the study session, and shows
-  the real group name, start time and "X of Y here".
+  the real group name, start time and "X of Y here". Leave goes back to the Group Home.
 - The **Study agent** tab talks to the Python agent in `agent/` (through the temporary
   `/api/agent` route, until Phase 5).
 - The member tiles, the note on the main screen and the group chat still show example data
@@ -60,7 +64,8 @@ AGENT_URL=http://127.0.0.1:8000
 
 | File | Job |
 |---|---|
-| `app/page.tsx` | Home page: shows `MyGroups` |
+| `app/page.tsx` | Home page: shows the Dashboard |
+| `app/groups/[groupId]/page.tsx` | One group's Group Home |
 | `app/login/page.tsx` | Log in page |
 | `app/register/page.tsx` | Register page |
 | `app/room/[groupId]/page.tsx` | One group's Live Room |
@@ -70,8 +75,20 @@ AGENT_URL=http://127.0.0.1:8000
 | `components/auth/AuthLayout.tsx` | The frame of the Log in and Register pages |
 | `components/auth/LoginForm.tsx` | The Log in form |
 | `components/auth/RegisterForm.tsx` | The Register form |
-| `components/auth/auth.css` | Styles for Log in, Register and Home |
-| `components/home/MyGroups.tsx` | Home: your groups and Log out |
+| `components/auth/auth.css` | Styles for Log in and Register |
+| `components/AppTopBar.tsx` | The top bar of the Dashboard and Group Home: logo, My groups, your name, Log out |
+| `components/app-page.css` | Styles shared by the Dashboard and Group Home (top bar, buttons, boxes, form fields) |
+| `components/dashboard/Dashboard.tsx` | The Dashboard page |
+| `components/dashboard/GroupCard.tsx` | One group card |
+| `components/dashboard/JoinGroupForm.tsx` | Join a group with a 6-letter invite code |
+| `components/dashboard/CreateGroupForm.tsx` | Make a new group |
+| `components/dashboard/dashboard.css` | Dashboard styles |
+| `components/group/GroupHome.tsx` | The Group Home page: loads the group, notes and files; remove and leave |
+| `components/group/InviteCard.tsx` | The invite code with a Copy button |
+| `components/group/MemberList.tsx` | The members, with Remove (owner only) and Leave group |
+| `components/group/NotesList.tsx` | The group's shared notes |
+| `components/group/FilesList.tsx` | The group's files |
+| `components/group/group.css` | Group Home styles |
 | `components/room/LiveRoom.tsx` | Puts the whole room together, joins the room through the socket |
 | `components/room/TopBar.tsx` | Group name, start time, mic/camera, Share screen, Notes, Files, Study agent, Invite, Leave |
 | `components/room/MemberTile.tsx` | One member's tile: initials, camera dot, name, mic badge |
@@ -89,4 +106,5 @@ AGENT_URL=http://127.0.0.1:8000
 | `lib/agent.ts` | `askAgent()`: calls `/api/agent` and reads the event stream |
 | `lib/roomData.ts` | Example members for the tiles (until Phase 3) |
 | `lib/materials.ts` | The sample files from `agent/samples` |
-| `lib/time.ts` | `currentTime()` and `formatTime()` for times |
+| `lib/time.ts` | `currentTime()`, `formatTime()` and `formatDate()` |
+| `lib/types.ts` | The shapes of the data the backend sends (groups, members, notes, files) |
