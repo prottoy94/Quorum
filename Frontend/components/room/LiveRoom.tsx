@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import { apiRequest } from '@/lib/api'
 import { getUser } from '@/lib/auth'
 import { getSocket } from '@/lib/socket'
-import type { RoomMember } from '@/lib/types'
+import type { RoomMember, Stage } from '@/lib/types'
 import TopBar from './TopBar'
 import MemberTile from './MemberTile'
 import MainScreen from './MainScreen'
 import AgentPanel from './AgentPanel'
+import NotesDrawer from './NotesDrawer'
+import FilesDrawer from './FilesDrawer'
 import './room.css'
 
 type LiveRoomProps = {
@@ -22,6 +24,7 @@ const TILE_COUNT = 4
 // The whole Live Room screen:
 //  - top bar
 //  - two member tiles on the left, the main screen in the middle, two tiles on the right
+//  - the Notes or Files drawer, when one is open (it covers the right tiles)
 //  - the Study agent / Group chat panel at the bottom
 function LiveRoom({ groupId }: LiveRoomProps) {
   const router = useRouter()
@@ -31,6 +34,13 @@ function LiveRoom({ groupId }: LiveRoomProps) {
   const [startedAt, setStartedAt] = useState('')
   const [roomMembers, setRoomMembers] = useState<RoomMember[]>([])
   const [roomMessage, setRoomMessage] = useState('Joining the room…')
+  const [isOwner, setIsOwner] = useState(false)
+
+  // What is on the main screen (null = nothing). The backend tells us when it changes.
+  const [stage, setStage] = useState<Stage | null>(null)
+
+  // Which drawer is open: 'notes', 'files', or '' for none.
+  const [openDrawer, setOpenDrawer] = useState('')
 
   // Is the Study agent in the room? The top bar button and the panel both change it.
   const [isAgentOn, setIsAgentOn] = useState(true)
@@ -62,6 +72,12 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       setRoomMessage('') // we are in the room
     }
 
+    // When we join, the backend sends "room:state" with what is on the main screen.
+    // After that, it sends "stage:changed" every time someone shows or stops something.
+    function handleStage(data: { stage: Stage | null }) {
+      setStage(data.stage)
+    }
+
     // The backend sends an error, for example "You are not a member of this group".
     function handleRoomError(data: { message: string }) {
       setRoomMessage(data.message)
@@ -73,6 +89,8 @@ function LiveRoom({ groupId }: LiveRoomProps) {
 
     socket.on('connect', joinRoom) // join again if the connection drops and comes back
     socket.on('room:presence', handlePresence)
+    socket.on('room:state', handleStage)
+    socket.on('stage:changed', handleStage)
     socket.on('error', handleRoomError)
     socket.on('connect_error', handleConnectError)
 
@@ -85,6 +103,8 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       socket.emit('room:leave', { groupId: groupId })
       socket.off('connect', joinRoom)
       socket.off('room:presence', handlePresence)
+      socket.off('room:state', handleStage)
+      socket.off('stage:changed', handleStage)
       socket.off('error', handleRoomError)
       socket.off('connect_error', handleConnectError)
     }
@@ -95,6 +115,7 @@ function LiveRoom({ groupId }: LiveRoomProps) {
     try {
       const group = await apiRequest(`/groups/${groupId}`)
       setGroupName(group.name)
+      setIsOwner(group.myRole === 'OWNER')
 
       const session = await apiRequest(`/groups/${groupId}/sessions/start`, 'POST')
       setStartedAt(session.startedAt)
@@ -115,6 +136,38 @@ function LiveRoom({ groupId }: LiveRoomProps) {
 
   function sendAgentAway() {
     setIsAgentOn(false)
+  }
+
+  function toggleNotesDrawer() {
+    setOpenDrawer(openDrawer === 'notes' ? '' : 'notes')
+  }
+
+  function toggleFilesDrawer() {
+    setOpenDrawer(openDrawer === 'files' ? '' : 'files')
+  }
+
+  function closeDrawer() {
+    setOpenDrawer('')
+  }
+
+  // Asks the backend to put a note on the main screen for everyone.
+  function showNote(noteId: string) {
+    getSocket().emit('stage:show', { groupId: groupId, type: 'note', itemId: noteId })
+    closeDrawer()
+  }
+
+  // Asks the backend to put a file on the main screen for everyone.
+  function showFile(materialId: string) {
+    getSocket().emit('stage:show', { groupId: groupId, type: 'material', itemId: materialId })
+    closeDrawer()
+  }
+
+  function stopSharing() {
+    getSocket().emit('stage:clear', { groupId: groupId })
+  }
+
+  function closeRoomMessage() {
+    setRoomMessage('')
   }
 
   function leaveRoom() {
@@ -142,11 +195,19 @@ function LiveRoom({ groupId }: LiveRoomProps) {
         onlineCount={onlineCount}
         memberCount={roomMembers.length}
         isAgentOn={isAgentOn}
+        openDrawer={openDrawer}
+        onNotesClick={toggleNotesDrawer}
+        onFilesClick={toggleFilesDrawer}
         onAgentButtonClick={toggleAgent}
         onLeave={leaveRoom}
       />
 
-      {roomMessage && <p className="room-message">{roomMessage}</p>}
+      {roomMessage && (
+        <p className="room-message">
+          {roomMessage}
+          <button className="room-message-close" onClick={closeRoomMessage} aria-label="Close message">×</button>
+        </p>
+      )}
 
       <div className="room-middle">
         <div className="tile-column">
@@ -155,13 +216,27 @@ function LiveRoom({ groupId }: LiveRoomProps) {
           ))}
         </div>
 
-        <MainScreen />
+        <MainScreen
+          groupId={groupId}
+          stage={stage}
+          myUserId={myUserId}
+          isOwner={isOwner}
+          onStopSharing={stopSharing}
+        />
 
         <div className="tile-column">
           {rightSeats.map((member, index) => (
             <MemberTile key={member ? member.userId : `empty-right-${index}`} member={member} />
           ))}
         </div>
+
+        {openDrawer === 'notes' && (
+          <NotesDrawer groupId={groupId} myUserId={myUserId} onShowNote={showNote} onClose={closeDrawer} />
+        )}
+
+        {openDrawer === 'files' && (
+          <FilesDrawer groupId={groupId} onShowFile={showFile} onClose={closeDrawer} />
+        )}
       </div>
 
       <AgentPanel

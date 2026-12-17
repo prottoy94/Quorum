@@ -1,56 +1,72 @@
-import { useState } from 'react'
+import type { Stage } from '@/lib/types'
+import ScreenHeader from './ScreenHeader'
+import NoteScreen from './NoteScreen'
+import FileScreen from './FileScreen'
+
+type MainScreenProps = {
+  groupId: string
+  stage: Stage | null // what is on the main screen (null = nothing)
+  myUserId: string
+  isOwner: boolean
+  onStopSharing: () => void
+}
 
 // The big screen in the middle. Everyone in the room sees the same thing here.
-// For now it shows an example note that Rahim is presenting.
-function MainScreen() {
-  const [isSharing, setIsSharing] = useState(true)
-
-  function stopSharing() {
-    setIsSharing(false)
-  }
-
-  if (!isSharing) {
+// It only decides WHAT to show; NoteScreen and FileScreen do the showing.
+function MainScreen({ groupId, stage, myUserId, isOwner, onStopSharing }: MainScreenProps) {
+  if (!stage) {
     return (
       <main className="main-screen empty-screen">
         <p>Nothing is on the main screen right now.</p>
-        <p className="hint">Share a note, a file or your screen so everyone can see it.</p>
+        <p className="hint">Open Notes or Files at the top to share something with everyone.</p>
       </main>
     )
   }
 
+  const isPresenter = stage.sharedBy.userId === myUserId
+  const presenterText = isPresenter ? 'You are presenting' : `${stage.sharedBy.name} is presenting`
+
+  // The presenter and the group owner can take things off the main screen.
+  const canStop = isPresenter || isOwner
+
+  // "key" makes React start a fresh NoteScreen / FileScreen when a different item is shown,
+  // or when someone else presents the same item (so we start on their page, not our old one).
+  const screenKey = `${stage.itemId}-${stage.sharedBy.userId}`
+
   return (
     <main className="main-screen">
-      <div className="screen-header">
-        <div className="screen-title">
-          <span className="note-tag">NOTE</span>
-          <span className="note-name">Newton’s laws — summary</span>
-          <span className="presenter">Rahim is presenting</span>
-        </div>
-        <button className="stop-button" onClick={stopSharing}>Stop sharing</button>
-      </div>
+      {stage.type === 'note' && (
+        <NoteScreen
+          key={screenKey}
+          groupId={groupId}
+          noteId={stage.itemId}
+          isPresenter={isPresenter}
+          presenterText={presenterText}
+          canStop={canStop}
+          onStop={onStopSharing}
+        />
+      )}
 
-      <div className="notebook">
-        <div className="notebook-page">
-          <h1>Newton’s three laws of motion</h1>
-          <p>
-            <strong>1. Inertia.</strong> An object stays at rest, or keeps moving in a straight line at
-            the same speed, unless a force acts on it.
-          </p>
-          <p>
-            <strong>2. Force.</strong> Force equals mass times acceleration — a heavier object needs
-            more force to speed up by the same amount.
-          </p>
-          <p className="formula">
-            <span className="marker">F = m × a</span>
-          </p>
-          <p>
-            <strong>3. Action / reaction.</strong> For every action there is an{' '}
-            <span className="marker">equal and opposite reaction</span>.
-            <span className="cursor" />
-            <span className="cursor-name">Rahim</span>
-          </p>
-        </div>
-      </div>
+      {stage.type === 'material' && (
+        <FileScreen
+          key={screenKey}
+          groupId={groupId}
+          materialId={stage.itemId}
+          startPage={stage.page || 1}
+          isPresenter={isPresenter}
+          presenterName={stage.sharedBy.name}
+          presenterText={presenterText}
+          canStop={canStop}
+          onStop={onStopSharing}
+        />
+      )}
+
+      {stage.type === 'screen' && (
+        <>
+          <ScreenHeader tag="SCREEN" title="Screen share" presenterText={presenterText} canStop={canStop} onStop={onStopSharing} />
+          <p className="screen-message">Screen sharing comes with video (Phase 6).</p>
+        </>
+      )}
     </main>
   )
 }

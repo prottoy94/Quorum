@@ -11,13 +11,19 @@ type TopBarProps = {
   onlineCount: number
   memberCount: number
   isAgentOn: boolean
+  openDrawer: string // 'notes', 'files' or '' (that button looks pressed)
+  onNotesClick: () => void
+  onFilesClick: () => void
   onAgentButtonClick: () => void
   onLeave: () => void
 }
 
 // The white bar at the top of the Live Room.
 // Left: group name and session time. Middle: room controls. Right: you, invite, leave.
-function TopBar({ groupName, startedAt, onlineCount, memberCount, isAgentOn, onAgentButtonClick, onLeave }: TopBarProps) {
+function TopBar({
+  groupName, startedAt, onlineCount, memberCount, isAgentOn,
+  openDrawer, onNotesClick, onFilesClick, onAgentButtonClick, onLeave,
+}: TopBarProps) {
   const [isMuted, setIsMuted] = useState(false)
   const [isCameraOn, setIsCameraOn] = useState(false)
 
@@ -57,8 +63,12 @@ function TopBar({ groupName, startedAt, onlineCount, memberCount, isAgentOn, onA
         <span className="control-divider" />
 
         <button className="control-button"><ScreenIcon /> Share screen</button>
-        <button className="control-button"><NotesIcon /> Notes</button>
-        <button className="control-button"><FolderIcon /> Files <span className="count">4</span></button>
+        <button className={openDrawer === 'notes' ? 'control-button pressed' : 'control-button'} onClick={onNotesClick}>
+          <NotesIcon /> Notes
+        </button>
+        <button className={openDrawer === 'files' ? 'control-button pressed' : 'control-button'} onClick={onFilesClick}>
+          <FolderIcon /> Files
+        </button>
         <button className={isAgentOn ? 'control-button agent-on' : 'control-button'} onClick={onAgentButtonClick}>
           <BotIcon /> {isAgentOn ? 'Study agent · on' : 'Bring Study agent'}
         </button>

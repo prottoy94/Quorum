@@ -101,10 +101,11 @@
   border-radius: 10px;
 }
 
-.control-button .count {
-  font-size: 12px;
+/* The Notes / Files button while its drawer is open */
+.control-button.pressed {
+  border-color: var(--ink);
+  background: var(--soft);
   font-weight: 600;
-  color: #6f6b62;
 }
 
 .control-button.agent-on {
@@ -166,9 +167,19 @@
   color: var(--dark-red);
 }
 
+.room-message-close {
+  float: right;
+  border: none;
+  background: transparent;
+  color: var(--dark-red);
+  font-size: 18px;
+  line-height: 1;
+}
+
 /* ---------- Middle row: tiles + main screen ---------- */
 
 .room-middle {
+  position: relative; /* so the Notes / Files drawer can sit on top of it */
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr) 232px;
   gap: 12px;
@@ -352,68 +363,263 @@
 
 /* The note looks like a page of lined notebook paper with a red margin line. */
 .notebook {
+  position: relative;
   flex: 1;
+  display: flex;
   overflow: auto;
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #ede9e0 31px, #ede9e0 32px);
   background-position: 0 23px;
 }
 
 .notebook-page {
+  flex: 1;
   min-height: 100%;
   margin-left: 56px;
   padding: 24px 40px 24px 24px;
   border-left: 2px solid #edb6ac;
-}
-
-.notebook-page h1 {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 64px;
-}
-
-.notebook-page p {
   font-size: 16px;
   line-height: 32px;
   color: #2b2a26;
 }
 
-.notebook-page strong {
+/* The text of a note: keep the lines and spaces exactly as they were typed */
+.note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The presenter types straight into the page */
+.note-editor {
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  background: transparent;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+}
+
+/* "Saving…" / "Saved", in the bottom right corner of the note */
+.save-status {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* A short message in the middle of the main screen */
+.screen-message {
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.download-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- A file on the main screen ---------- */
+
+.file-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  padding: 16px;
+  background: var(--soft);
+}
+
+/* One PDF page: never wider than the screen */
+.pdf-page canvas {
+  max-width: 100%;
+  height: auto !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.screen-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.screen-text {
+  align-self: stretch;
+  padding: 18px 22px;
+  background: var(--white);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "‹ Previous   Page 3 of 12   Next ›" under a PDF */
+.page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.page-number {
+  font-size: 13px;
   font-weight: 600;
 }
 
-.notebook-page .formula {
-  font-family: monospace;
-  font-size: 20px;
-  line-height: 64px;
+/* ---------- Notes and Files drawers ---------- */
+
+/* The drawer covers the right column of tiles */
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.08);
 }
 
-/* A highlighter-pen mark behind the text. */
-.marker {
-  padding: 0 4px;
-  background: linear-gradient(to bottom, transparent 50%, var(--highlight) 50%, var(--highlight) 90%, transparent 90%);
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
-.cursor {
-  display: inline-block;
-  width: 2px;
-  height: 20px;
-  margin-left: 2px;
-  vertical-align: -4px;
-  background: #2f6fdb;
+.drawer-header h2 {
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.cursor-name {
-  display: inline-block;
-  margin-left: 2px;
-  padding: 1px 5px;
-  border-radius: 2px;
-  background: #2f6fdb;
+.drawer-close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.drawer-close:hover {
+  background: var(--soft);
+}
+
+.drawer-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  padding: 14px 16px;
+}
+
+.drawer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-form label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.drawer-form input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.drawer-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--ink);
   color: var(--white);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 16px;
-  vertical-align: 10px;
+  cursor: pointer;
+}
+
+.drawer-button:disabled,
+.drawer-button.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The real file picker is hidden inside the "Upload a file" button */
+.file-input {
+  display: none;
+}
+
+.drawer-error {
+  font-size: 13px;
+  color: var(--dark-red);
+}
+
+.drawer-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.drawer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.drawer-row-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-file-type {
+  padding: 3px 6px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Small grey help text, used all over the room */
+.live-room .hint {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* ---------- Bottom panel: Study agent / Group chat ---------- */

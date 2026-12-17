@@ -1,26 +1,12 @@
 import type { Material } from '@/lib/types'
 import { formatDate } from '@/lib/time'
+import { formatFileSize, fileType } from '@/lib/files'
 
 type FilesListProps = {
   files: Material[]
 }
 
-// Turns a size in bytes into "2.4 MB" or "640 KB".
-function formatFileSize(bytes: number) {
-  if (bytes >= 1024 * 1024) {
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-  }
-  return `${Math.round(bytes / 1024)} KB`
-}
-
-// Takes the file type from the name: "notes.pdf" -> "PDF".
-function fileType(fileName: string) {
-  const parts = fileName.split('.')
-  return parts[parts.length - 1].toUpperCase().slice(0, 4)
-}
-
-// The files the members uploaded to the group.
-// (Uploading files is added in Phase 4, from the Live Room.)
+// The files the members uploaded to the group (they upload them in the Live Room).
 function FilesList({ files }: FilesListProps) {
   return (
     <section className="list-section">

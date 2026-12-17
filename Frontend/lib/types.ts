@@ -55,6 +55,31 @@ export type NoteSummary = {
   updatedAt: string
 }
 
+// One full note, from GET /notes/:id (the list above has no content, to stay small).
+// The content is a "document" object; lib/notes.ts turns it into plain text and back.
+export type Note = NoteSummary & {
+  content: NoteDocument
+}
+
+// How the backend stores the text of a note:
+// { type: 'doc', content: [ { type: 'paragraph', content: [ { type: 'text', text: 'Hello' } ] } ] }
+export type NoteDocument = {
+  type: string
+  content?: NoteDocument[]
+  text?: string
+}
+
+// What is on the main screen right now (null = nothing).
+//  - type 'note':     itemId is a note id
+//  - type 'material': itemId is a file id, and page is the PDF page everyone is on
+//  - type 'screen':   someone shares their screen (video comes in Phase 6)
+export type Stage = {
+  type: 'note' | 'material' | 'screen'
+  itemId: string
+  page?: number
+  sharedBy: { userId: string; name: string }
+}
+
 // One file in the list from GET /groups/:id/materials
 export type Material = {
   id: string

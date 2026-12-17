@@ -10,7 +10,7 @@ The Next.js + React frontend of Quorum.
 | Group Home | `/groups/<groupId>` | Join live session, notes, files, invite code, members (remove / leave) |
 | Live Room | `/room/<groupId>` | The study room of one group |
 
-What is real so far (Phases 1, 2 and 3):
+What is real so far (Phases 1 to 4):
 
 - Log in, Register and Log out talk to the NestJS backend (`api/`).
 - Dashboard: create a group, join one with its code, see all your groups.
@@ -24,7 +24,11 @@ What is real so far (Phases 1, 2 and 3):
   faded with "away" when they are not, and "Empty seat" when the group has fewer than 5 members.
 - The **Group chat** tab loads the old messages, sends new ones through the socket, and shows
   everyone's messages live. While you are on the Study agent tab it counts "N new".
-- The note on the main screen still shows example data (Phase 4).
+- **Notes** (top bar): create a note for the group and put it on the main screen. The presenter
+  types on the main screen and everyone sees the text live; it saves itself 1 second after typing stops.
+- **Files** (top bar): upload a file (pdf, png, jpg, txt, md, docx, pptx, up to 20 MB) and put it on the
+  main screen. PDFs show one page at a time: the presenter turns the pages and everyone follows.
+- **Stop sharing**: the presenter or the group owner can clear the main screen.
 
 ## Run it
 
@@ -95,7 +99,14 @@ AGENT_URL=http://127.0.0.1:8000
 | `components/room/LiveRoom.tsx` | Puts the whole room together, joins the room through the socket |
 | `components/room/TopBar.tsx` | Group name, start time, mic/camera, Share screen, Notes, Files, Study agent, Invite, Leave |
 | `components/room/MemberTile.tsx` | One member's tile: in the room, away, or an empty seat |
-| `components/room/MainScreen.tsx` | The shared note in the middle, with Stop sharing |
+| `components/room/MainScreen.tsx` | The screen in the middle: decides to show a note, a file or nothing |
+| `components/room/ScreenHeader.tsx` | The main screen's top line: what is shown, who shows it, Stop sharing |
+| `components/room/NoteScreen.tsx` | A note on the main screen: the presenter types, everyone sees it live |
+| `components/room/FileScreen.tsx` | A file on the main screen: PDF pages, image, text, or a Download link |
+| `components/room/PdfViewer.tsx` | One page of a PDF (react-pdf) |
+| `components/room/Drawer.tsx` | The panel that opens on the right for Notes and Files |
+| `components/room/NotesDrawer.tsx` | The group's notes: create one, show one on the main screen |
+| `components/room/FilesDrawer.tsx` | The group's files: upload one, show one on the main screen |
 | `components/room/AgentPanel.tsx` | The bottom panel with the two tabs and the "N new" count |
 | `components/room/AgentChat.tsx` | The Study agent tab |
 | `components/room/GroupChat.tsx` | The Group chat tab: old messages, `chat:send` and `chat:new` |
@@ -103,11 +114,13 @@ AGENT_URL=http://127.0.0.1:8000
 | `components/room/QuickButtons.tsx` | Summarize this / Quiz us / Explain simpler |
 | `components/room/room.css` | All the Live Room styles |
 | `components/Icons.tsx` | The small line icons |
-| `lib/api.ts` | `apiRequest()`: calls the backend and adds the login token |
+| `lib/api.ts` | `apiRequest()`, `uploadFile()`, `downloadFile()`: talk to the backend with the login token |
 | `lib/auth.ts` | `saveLogin()`, `getToken()`, `getUser()`, `logout()` |
 | `lib/socket.ts` | `getSocket()`: the one live connection to the backend |
 | `lib/agent.ts` | `askAgent()`: calls `/api/agent` and reads the event stream |
 | `lib/materials.ts` | The sample files from `agent/samples` |
+| `lib/notes.ts` | `textToDocument()`, `documentToText()`: a note's text <-> how the backend stores it |
+| `lib/files.ts` | Allowed file types, the 20 MB limit, `formatFileSize()`, `fileType()`, `fileKind()` |
 | `lib/names.ts` | `makeInitials()`: "Nadia Islam" -> "NI" |
 | `lib/time.ts` | `currentTime()`, `formatTime()` and `formatDate()` |
-| `lib/types.ts` | The shapes of the data the backend sends (groups, members, room members, chat messages, notes, files) |
+| `lib/types.ts` | The shapes of the data the backend sends (groups, members, room members, chat messages, notes, files, the main screen) |
