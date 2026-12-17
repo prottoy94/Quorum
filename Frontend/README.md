@@ -10,7 +10,7 @@ The Next.js + React frontend of Quorum.
 | Group Home | `/groups/<groupId>` | Join live session, notes, files, invite code, members (remove / leave) |
 | Live Room | `/room/<groupId>` | The study room of one group |
 
-What is real so far (Phases 1 to 4):
+What is real so far (Phases 1 to 5):
 
 - Log in, Register and Log out talk to the NestJS backend (`api/`).
 - Dashboard: create a group, join one with its code, see all your groups.
@@ -18,8 +18,10 @@ What is real so far (Phases 1 to 4):
   can leave), and the group's shared notes and files.
 - The Live Room joins the group's room through Socket.IO, starts the study session, and shows
   the real group name, start time and "X of Y here". Leave goes back to the Group Home.
-- The **Study agent** tab talks to the Python agent in `agent/` (through the temporary
-  `/api/agent` route, until Phase 5).
+- The **Study agent** tab is shared by the whole room and goes through the backend socket: anyone
+  can bring the agent in or send it away, everyone sees every question and the answer as it is
+  written, and only one question is answered at a time (Ask is disabled for everyone meanwhile).
+  If a file is on the main screen, the question is about that file, unless you remove its tag.
 - The member tiles show the other members of the group: bright when they are in the room,
   faded with "away" when they are not, and "Empty seat" when the group has fewer than 5 members.
 - The **Group chat** tab loads the old messages, sends new ones through the socket, and shows
@@ -42,7 +44,7 @@ npm install
 npm run start:dev
 ```
 
-2. Start the Study Agent (in another terminal):
+2. Start the Study Agent (in another terminal). The backend talks to it, not the frontend:
 
 ```powershell
 cd D:\Quorum\agent
@@ -60,11 +62,10 @@ npm run dev
 
 4. Open http://localhost:3000
 
-The addresses can be changed in `Frontend\.env.local`:
+The backend address can be changed in `Frontend\.env.local`:
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:4000
-AGENT_URL=http://127.0.0.1:8000
 ```
 
 ## Files
@@ -78,7 +79,6 @@ AGENT_URL=http://127.0.0.1:8000
 | `app/room/[groupId]/page.tsx` | One group's Live Room |
 | `app/layout.tsx` | Wraps every page, sets the font |
 | `app/globals.css` | The colors and basic styles |
-| `app/api/agent/route.ts` | Temporary: sends a question to the Python agent and streams the answer back |
 | `components/auth/AuthLayout.tsx` | The frame of the Log in and Register pages |
 | `components/auth/LoginForm.tsx` | The Log in form |
 | `components/auth/RegisterForm.tsx` | The Register form |
@@ -108,17 +108,15 @@ AGENT_URL=http://127.0.0.1:8000
 | `components/room/NotesDrawer.tsx` | The group's notes: create one, show one on the main screen |
 | `components/room/FilesDrawer.tsx` | The group's files: upload one, show one on the main screen |
 | `components/room/AgentPanel.tsx` | The bottom panel with the two tabs and the "N new" count |
-| `components/room/AgentChat.tsx` | The Study agent tab |
+| `components/room/AgentChat.tsx` | The Study agent tab: the shared conversation, `agent:ask` and the live answer |
 | `components/room/GroupChat.tsx` | The Group chat tab: old messages, `chat:send` and `chat:new` |
-| `components/room/ChatBubble.tsx` | One chat message |
+| `components/room/ChatBubble.tsx` | One chat message (a member, you, the agent, or a grey system line) |
 | `components/room/QuickButtons.tsx` | Summarize this / Quiz us / Explain simpler |
 | `components/room/room.css` | All the Live Room styles |
 | `components/Icons.tsx` | The small line icons |
 | `lib/api.ts` | `apiRequest()`, `uploadFile()`, `downloadFile()`: talk to the backend with the login token |
 | `lib/auth.ts` | `saveLogin()`, `getToken()`, `getUser()`, `logout()` |
 | `lib/socket.ts` | `getSocket()`: the one live connection to the backend |
-| `lib/agent.ts` | `askAgent()`: calls `/api/agent` and reads the event stream |
-| `lib/materials.ts` | The sample files from `agent/samples` |
 | `lib/notes.ts` | `textToDocument()`, `documentToText()`: a note's text <-> how the backend stores it |
 | `lib/files.ts` | Allowed file types, the 20 MB limit, `formatFileSize()`, `fileType()`, `fileKind()` |
 | `lib/names.ts` | `makeInitials()`: "Nadia Islam" -> "NI" |

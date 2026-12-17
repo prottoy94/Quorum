@@ -148,6 +148,7 @@ def stream_agent_events(agent, message, thread_id):
     config = {"configurable": {"thread_id": thread_id}}
     user_message = {"messages": [{"role": "user", "content": message}]}
     tool_steps = []
+    final_answer = ""
 
     yield make_event("start", {"thread_id": thread_id})
 
@@ -179,6 +180,7 @@ def stream_agent_events(agent, message, thread_id):
                         )
 
                     elif new_message.type == "ai":
+                        final_answer = new_message.text
                         yield make_event(
                             "final",
                             {"answer": new_message.text, "tool_steps": tool_steps},
@@ -188,7 +190,7 @@ def stream_agent_events(agent, message, thread_id):
         logger.exception("Error while streaming the agent")
         yield make_event("error", {"message": friendly_agent_error(error)})
 
-    yield make_event("done", {})
+    yield make_event("done", {"answer": final_answer, "tool_steps": tool_steps})
 
 
 # ---------------------------------------------------------------------------

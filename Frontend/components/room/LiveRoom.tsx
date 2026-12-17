@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { apiRequest } from '@/lib/api'
 import { getUser } from '@/lib/auth'
 import { getSocket } from '@/lib/socket'
-import type { RoomMember, Stage } from '@/lib/types'
+import type { AgentStatus, RoomMember, Stage } from '@/lib/types'
 import TopBar from './TopBar'
 import MemberTile from './MemberTile'
 import MainScreen from './MainScreen'
@@ -29,7 +29,6 @@ const TILE_COUNT = 4
 function LiveRoom({ groupId }: LiveRoomProps) {
   const router = useRouter()
   const [myUserId, setMyUserId] = useState('')
-  const [userName, setUserName] = useState('')
   const [groupName, setGroupName] = useState('Loading…')
   const [startedAt, setStartedAt] = useState('')
   const [roomMembers, setRoomMembers] = useState<RoomMember[]>([])
@@ -42,8 +41,9 @@ function LiveRoom({ groupId }: LiveRoomProps) {
   // Which drawer is open: 'notes', 'files', or '' for none.
   const [openDrawer, setOpenDrawer] = useState('')
 
-  // Is the Study agent in the room? The top bar button and the panel both change it.
-  const [isAgentOn, setIsAgentOn] = useState(true)
+  // Is the Study agent in the room, and is it answering right now?
+  // This is the same for everyone in the room; the backend tells us when it changes.
+  const [agentStatus, setAgentStatus] = useState<AgentStatus>({ enabled: false, busy: false })
 
   // Runs when the page opens, and again if the group changes.
   useEffect(() => {
@@ -56,7 +56,6 @@ function LiveRoom({ groupId }: LiveRoomProps) {
     }
 
     setMyUserId(user.id)
-    setUserName(user.name)
     loadRoom()
 
     const socket = getSocket()
@@ -72,10 +71,21 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       setRoomMessage('') // we are in the room
     }
 
-    // When we join, the backend sends "room:state" with what is on the main screen.
-    // After that, it sends "stage:changed" every time someone shows or stops something.
-    function handleStage(data: { stage: Stage | null }) {
+    // When we join, the backend sends "room:state": what is on the main screen,
+    // and whether the Study agent is in the room.
+    function handleRoomState(data: { stage: Stage | null; agent: AgentStatus }) {
       setStage(data.stage)
+      setAgentStatus(data.agent)
+    }
+
+    // After that, it sends "stage:changed" every time someone shows or stops something.
+    function handleStageChanged(data: { stage: Stage | null }) {
+      setStage(data.stage)
+    }
+
+    // And "agent:status" when the agent comes in, leaves, starts or finishes an answer.
+    function handleAgentStatus(data: AgentStatus) {
+      setAgentStatus({ enabled: data.enabled, busy: data.busy })
     }
 
     // The backend sends an error, for example "You are not a member of this group".
@@ -89,8 +99,9 @@ function LiveRoom({ groupId }: LiveRoomProps) {
 
     socket.on('connect', joinRoom) // join again if the connection drops and comes back
     socket.on('room:presence', handlePresence)
-    socket.on('room:state', handleStage)
-    socket.on('stage:changed', handleStage)
+    socket.on('room:state', handleRoomState)
+    socket.on('stage:changed', handleStageChanged)
+    socket.on('agent:status', handleAgentStatus)
     socket.on('error', handleRoomError)
     socket.on('connect_error', handleConnectError)
 
@@ -103,8 +114,9 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       socket.emit('room:leave', { groupId: groupId })
       socket.off('connect', joinRoom)
       socket.off('room:presence', handlePresence)
-      socket.off('room:state', handleStage)
-      socket.off('stage:changed', handleStage)
+      socket.off('room:state', handleRoomState)
+      socket.off('stage:changed', handleStageChanged)
+      socket.off('agent:status', handleAgentStatus)
       socket.off('error', handleRoomError)
       socket.off('connect_error', handleConnectError)
     }
@@ -126,16 +138,22 @@ function LiveRoom({ groupId }: LiveRoomProps) {
     }
   }
 
+  // Asks the backend to bring the agent in (true) or send it away (false) for the whole room.
+  // We don't change agentStatus here: the backend answers everyone with "agent:status".
+  function setAgentInRoom(enabled: boolean) {
+    getSocket().emit('agent:toggle', { groupId: groupId, enabled: enabled })
+  }
+
   function toggleAgent() {
-    setIsAgentOn(!isAgentOn)
+    setAgentInRoom(!agentStatus.enabled)
   }
 
   function bringAgent() {
-    setIsAgentOn(true)
+    setAgentInRoom(true)
   }
 
   function sendAgentAway() {
-    setIsAgentOn(false)
+    setAgentInRoom(false)
   }
 
   function toggleNotesDrawer() {
@@ -194,7 +212,7 @@ function LiveRoom({ groupId }: LiveRoomProps) {
         startedAt={startedAt}
         onlineCount={onlineCount}
         memberCount={roomMembers.length}
-        isAgentOn={isAgentOn}
+        isAgentOn={agentStatus.enabled}
         openDrawer={openDrawer}
         onNotesClick={toggleNotesDrawer}
         onFilesClick={toggleFilesDrawer}
@@ -242,8 +260,9 @@ function LiveRoom({ groupId }: LiveRoomProps) {
       <AgentPanel
         groupId={groupId}
         myUserId={myUserId}
-        userName={userName}
-        isAgentOn={isAgentOn}
+        stage={stage}
+        isAgentOn={agentStatus.enabled}
+        isAgentBusy={agentStatus.busy}
         onBringAgent={bringAgent}
         onSendAgentAway={sendAgentAway}
       />

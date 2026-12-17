@@ -39,12 +39,23 @@ export type RoomMember = {
   online: boolean
 }
 
-// One group chat message, from GET /groups/:id/messages or the "chat:new" message
+// One saved message, from GET /groups/:id/messages or a live socket message.
+//  - Group chat: always role 'USER'.
+//  - Study agent tab: 'USER' = a question, 'AGENT' = an answer,
+//    'SYSTEM' = "Nadia brought the Study Agent into the room".
+// user is null for the agent's answers and the system lines.
 export type ServerMessage = {
   id: string
+  role: 'USER' | 'AGENT' | 'SYSTEM'
   content: string
   createdAt: string
   user: { id: string; name: string } | null
+}
+
+// Is the Study agent in the room, and is it answering a question right now?
+export type AgentStatus = {
+  enabled: boolean
+  busy: boolean
 }
 
 // One note in the list from GET /groups/:id/notes

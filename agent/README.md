@@ -107,7 +107,7 @@ Response: `text/event-stream`, one `data: {...}` line per event.
 | `token` | `content` | A piece of the answer. Send it to the room right away. |
 | `final` | `answer`, `tool_steps` | The full answer. Save this one. |
 | `error` | `message` | Something failed. Show the message as it is. |
-| `done` | – | Always the last event |
+| `done` | `answer`, `tool_steps` | Always the last event. Has the same answer as `final` (empty after an error). |
 
 Example:
 
@@ -118,7 +118,7 @@ data: {"type": "tool_result", "name": "make_quiz", "preview": "### Quiz: Entropy
 data: {"type": "token", "content": "Here is "}
 data: {"type": "token", "content": "a quiz..."}
 data: {"type": "final", "answer": "Here is a quiz...", "tool_steps": ["make_quiz"]}
-data: {"type": "done"}
+data: {"type": "done", "answer": "Here is a quiz...", "tool_steps": ["make_quiz"]}
 ```
 
 Errors before the stream starts come back as HTTP 400 or 500 with `{"detail": "..."}`

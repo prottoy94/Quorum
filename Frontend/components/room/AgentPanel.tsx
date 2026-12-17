@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import type { Stage } from '@/lib/types'
 import AgentChat from './AgentChat'
 import GroupChat from './GroupChat'
 
 type AgentPanelProps = {
   groupId: string
   myUserId: string
-  userName: string
+  stage: Stage | null
   isAgentOn: boolean
+  isAgentBusy: boolean
   onBringAgent: () => void
   onSendAgentAway: () => void
 }
@@ -14,7 +16,9 @@ type AgentPanelProps = {
 // The panel at the bottom of the Live Room, with two tabs: "Study agent" and "Group chat".
 // Both tabs stay on the page all the time; the one you are not looking at is only hidden.
 // That way neither chat loses its messages when you switch tabs.
-function AgentPanel({ groupId, myUserId, userName, isAgentOn, onBringAgent, onSendAgentAway }: AgentPanelProps) {
+function AgentPanel({
+  groupId, myUserId, stage, isAgentOn, isAgentBusy, onBringAgent, onSendAgentAway,
+}: AgentPanelProps) {
   const [activeTab, setActiveTab] = useState('agent')
 
   // How many group chat messages arrived while you were looking at the other tab.
@@ -49,8 +53,8 @@ function AgentPanel({ groupId, myUserId, userName, isAgentOn, onBringAgent, onSe
 
         {activeTab === 'agent' && isAgentOn && (
           <div className="agent-status">
-            <span>Agent joined at 14:01</span>
-            <button className="send-away" onClick={onSendAgentAway}>Send away</button>
+            <span>Study agent is in the room</span>
+            <button className="send-away" onClick={onSendAgentAway} disabled={isAgentBusy}>Send away</button>
           </div>
         )}
       </div>
@@ -60,7 +64,7 @@ function AgentPanel({ groupId, myUserId, userName, isAgentOn, onBringAgent, onSe
       </div>
 
       <div className="tab-content" hidden={activeTab !== 'agent'}>
-        {isAgentOn && <AgentChat userName={userName} />}
+        {isAgentOn && <AgentChat groupId={groupId} myUserId={myUserId} isAgentBusy={isAgentBusy} stage={stage} />}
 
         {!isAgentOn && (
           <div className="agent-away">
